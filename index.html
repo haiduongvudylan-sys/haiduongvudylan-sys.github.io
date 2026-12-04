@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vũ Hải Dương</title>
+<meta name="description" content="Blog cá nhân của Vũ Hải Dương: ghi chép học supply chain, những chuyến đi và chuyện cuộc sống.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Vũ Hải Dương">
+<meta property="og:description" content="Ghi lại những gì mình học về supply chain, những chuyến đi và nhiều chuyện xoay quanh cuộc sống.">
+<meta property="og:url" content="https://haiduongvudylan-sys.github.io/">
+<meta property="og:image" content="https://haiduongvudylan-sys.github.io/anh-dai-dien.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f5f8b'/%3E%3Ctext x='32' y='41' font-size='22' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EVHD%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a personal blog about learning supply chain, travel and life
+   IDEA a luggage tag / shipping label: every post is a tag on the same journey
+   PICTURE a coastal route at dawn: container ship, road, truck, three stops = three categories
+   COLOUR white ground, sea blue dominant, container orange accent, sand yellow support
+   TYPE Be Vietnam Pro for titles and UI, Literata for reading
+   LAYOUT name across the top of a blue band, scene full-bleed beneath; tags in a grid; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1720);--ink:light-dark(#12202a,#e6edf2);--mute:light-dark(#4e606c,#a3b5c1);--line:light-dark(#d6e0e7,#22374a);--card:light-dark(#f3f7fa,#122230);--link:light-dark(#1f5f8b,#86c6ec);--warn:light-dark(#b23a12,#ff8a5c);--deep:light-dark(#1f5f8b,#123a55);--top:light-dark(#1d5a84,#081a27);--hor:light-dark(#7cbbe0,#1c4864);--far:light-dark(#b5dbef,#254f6b);--wat:light-dark(#2a7db3,#153f5c);--near:light-dark(#154869,#0a2232);--tree:light-dark(#0e3550,#061722);--road:light-dark(#f5efe3,#b9c6cf);--sun:light-dark(#ffd27a,#efe6cc);--hull:light-dark(#10314a,#050f17);--c1:#1f5f8b;--c2:#c43e14;--c3:#f2c14e}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.own,.own-b{display:none!important}
+.is-owner .own{display:inline-flex!important}
+.is-owner .own-b{display:block!important}
+a{color:var(--link)}
+img{max-width:100%}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+header.site{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line)}
+.mark{font-weight:800;font-size:19px;letter-spacing:-.01em;text-decoration:none;color:var(--ink);padding:8px 0}
+nav.main{display:flex;flex-wrap:wrap;gap:2px}
+nav.main a{text-decoration:none;color:var(--mute);font-weight:500;font-size:15px;padding:10px 12px;border-radius:999px}
+nav.main a:hover,nav.main a[aria-current]{color:var(--ink);background:var(--card)}
+nav.main a.own{color:#fff;background:var(--c2);font-weight:600}
+.hero{background:linear-gradient(var(--top) 0 48%,var(--hor));color:#fff;overflow:hidden}
+.hero .band{padding-bottom:6px}
+.hero h1{font-size:clamp(44px,7.5vw,76px);line-height:1.02;letter-spacing:-.03em;font-weight:800;margin:0 0 12px}
+.hero p{font-size:clamp(17px,2vw,20px);max-width:34em;margin:0 0 22px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 18px 8px 8px;border-radius:999px;background:#fff;color:#12202a;text-decoration:none;font-weight:600}
+.chip i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800}
+.scene{display:block;width:100%;height:clamp(170px,26vw,330px)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 48px;align-items:end}
+.me{position:relative;z-index:2;margin:0 0 -150px;width:clamp(200px,22vw,280px);aspect-ratio:4/5;background:#fff;padding:8px;border-radius:16px;transform:rotate(2deg);box-shadow:0 1px 0 rgba(0,0,0,.08),0 10px 22px rgba(8,26,39,.28)}
+.me img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px}
+@media (max-width:600px){.intro{grid-template-columns:minmax(0,1fr)}.me{width:150px;justify-self:end;margin:-4px 4px -84px 0;padding:6px}}
+.s-sun{fill:var(--sun)}.s-far{fill:var(--far)}.s-wat{fill:var(--wat)}.s-near{fill:var(--near)}.s-tree{fill:var(--tree)}
+.s-shine{fill:none;stroke:rgba(255,255,255,.45);stroke-width:3;stroke-linecap:round}
+.s-hull{fill:var(--hull)}.s-cabin,.t-cab{fill:#f5f7f9}
+.s-road{fill:none;stroke:var(--road);stroke-width:18;stroke-linecap:round}
+.s-lane{fill:none;stroke:var(--near);stroke-width:2;stroke-dasharray:14 12}
+.s-stop circle{fill:#fff;stroke:var(--c2);stroke-width:5}
+.t-body{fill:var(--c2)}.t-win{fill:var(--top)}.t-wh{fill:#0b1b26}
+.ship{transform-box:fill-box;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-1deg)}to{transform:rotate(1deg) translateY(2px)}}
+@media (prefers-reduced-motion:reduce){.ship{animation:none}}
+h2{font-size:clamp(26px,3.2vw,34px);line-height:1.1;letter-spacing:-.02em;margin:0 0 18px}
+.note{font-size:13px;color:var(--mute);margin:0 0 16px}
+.c-sc{background:var(--c1);color:#fff}.c-dl{background:var(--c2);color:#fff}.c-cs{background:var(--c3);color:#12202a}
+.series{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px 32px;background:var(--deep);color:#fff;border-radius:22px;padding:clamp(20px,3vw,36px)}
+.series h3{font-size:clamp(24px,2.6vw,30px);line-height:1.15;letter-spacing:-.02em;margin:0 0 8px}
+.series p{margin:0}
+.series .snote{font-size:13px;opacity:.85;margin-top:12px}
+.series ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;align-content:start}
+.series li a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;text-decoration:none}
+.series li a:hover{background:rgba(255,255,255,.18)}
+.series li b{font-size:17px;line-height:1.3}
+.series li span{font-size:14px;opacity:.85;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:18px}
+.tag{display:grid;grid-template-columns:76px minmax(0,1fr);text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tag:hover{border-color:var(--mute)}
+.stub{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:38px 6px 16px;border-right:2px dashed var(--bg)}
+.stub::before{content:"";position:absolute;top:12px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg)}
+.stub b{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.stub small{font-size:13px;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.tx{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.tag h3{font-size:19px;line-height:1.25;letter-spacing:-.01em;margin:0}
+.tag p{margin:0;color:var(--mute);font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}
+.empty{padding:24px;border:1.5px dashed var(--line);border-radius:16px;color:var(--mute);margin:0}
+.cathead h1{font-size:clamp(38px,6vw,56px);line-height:1.05;letter-spacing:-.03em;margin:0 0 8px}
+.cathead p{margin:0;max-width:38em;font-size:18px}
+.about{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;max-width:1100px}
+.about h1,.ed h1{font-size:clamp(36px,5vw,52px);line-height:1.05;letter-spacing:-.03em;margin:0 0 16px}
+.about .lead{font-size:22px;font-weight:700;margin:0 0 12px}
+.about p{font-size:17px;max-width:36em}
+.about ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;align-content:start}
+.about li a{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);background:var(--card)}
+.about li i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800}
+.about li span{font-size:14px;color:var(--mute);display:block}
+.post{max-width:740px;margin:0 auto}
+.back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--mute);font-weight:600}
+.post>h1{font-size:clamp(32px,5vw,46px);line-height:1.08;letter-spacing:-.025em;margin:6px 0 12px;text-wrap:balance}
+.post>.meta{font-size:14px;margin-bottom:8px}
+.own-row{margin:12px 0 0}
+.body{font-family:Literata,Georgia,serif;font-size:17.5px;line-height:1.75;margin-top:24px}
+.body h2{font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:24px;margin:36px 0 8px}
+.body p,.body ul{margin:0 0 16px}
+.body li{margin-bottom:6px}
+.pic{margin:8px 0 22px}
+.pic img{display:block;width:auto;max-width:100%;height:auto;max-height:min(80vh,760px);margin:0 auto;border-radius:12px;background:var(--card)}
+.pic figcaption{font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:14px;line-height:1.5;color:var(--mute);margin-top:8px;text-align:center}
+.pic.broken img{display:none}
+.pic.broken::before{content:"Không tải được ảnh này.";display:block;padding:20px;border:1.5px dashed var(--line);border-radius:12px;color:var(--mute);font:14px "Be Vietnam Pro",system-ui,sans-serif}
+.tag.has-th{grid-template-columns:76px minmax(0,1fr) 120px}
+.th{display:block;background:var(--line)}
+.th img{display:block;width:100%;height:100%;object-fit:cover}
+.fhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.sm{min-height:40px;padding:6px 14px;font-size:14px}
+.formula{font-family:"Be Vietnam Pro",system-ui,sans-serif;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:0 0 16px;overflow-x:auto;white-space:nowrap}
+.tw{overflow-x:auto;margin:0 0 16px}
+table{border-collapse:collapse;width:100%;font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:15px;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+td:first-child{white-space:nowrap}
+.calc{font-family:"Be Vietnam Pro",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:0 0 20px;line-height:1.4}
+.calc label{display:block;font-size:14px;font-weight:600;margin-bottom:12px}
+.calc input,.calc select{display:block;width:100%;margin-top:6px;font:16px "Be Vietnam Pro",system-ui,sans-serif;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.res{align-self:start;position:sticky;top:16px;background:var(--deep);color:#fff;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:4px}
+.res .k{font-size:14px;opacity:.85}
+.res .big{font-size:clamp(36px,5vw,48px);font-weight:800;line-height:1.05;white-space:nowrap;margin-bottom:10px}
+.res .mid{font-size:26px;font-weight:700;white-space:nowrap;margin-bottom:10px}
+.res p{margin:4px 0 0;font-size:14px}
+.ghost{font:600 15px "Be Vietnam Pro",system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.ghost:hover{border-color:var(--mute)}
+.danger{border-color:var(--warn);color:var(--warn)}
+.cbox{margin-top:40px;padding:22px;border:1.5px dashed var(--line);border-radius:18px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between}
+.cbox h2{font-size:22px;margin:0 0 4px}
+.cbox p{margin:0;color:var(--mute)}
+.btn{font:600 16px "Be Vietnam Pro",system-ui,sans-serif;min-height:44px;padding:10px 22px;border-radius:999px;border:0;background:var(--c2);color:#fff;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.cbox .cmsg{flex-basis:100%;font-size:14px}
+.cmt{margin-top:44px;padding-top:24px;border-top:1.5px dashed var(--line)}
+.cmt h2{font-size:22px;margin:0 0 4px}
+.cmt .note{margin:0 0 16px}
+.cmt-slot{min-height:60px}
+.ed{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:32px;align-items:start}
+.field{display:block;font-weight:600;font-size:14px;margin-bottom:14px}
+.field .opt{font-weight:400;color:var(--mute)}
+.field input,.field select,.field textarea{display:block;width:100%;margin-top:6px;font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.field textarea{resize:vertical}
+#f-body{min-height:420px;font-family:Literata,Georgia,serif;line-height:1.7}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.status{font-size:14px;color:var(--mute);min-height:1.5em;margin:10px 0 0}
+.preview{border-top:1.5px dashed var(--line);margin-top:24px;padding-top:12px}
+.preview>h2{font-size:clamp(28px,4vw,40px);margin:8px 0 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+.panel h2{font-size:19px;margin:0 0 12px}
+.help{margin:0;padding:0;list-style:none;font-size:14px;display:grid;gap:8px}
+.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.plist li{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px}
+.link{font:600 14px "Be Vietnam Pro",system-ui,sans-serif;background:none;border:0;color:var(--link);cursor:pointer;min-height:44px;padding:4px 8px;flex:none}
+.lbl2{font-weight:600;font-size:14px;margin:0 0 8px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-bottom:10px;cursor:pointer}
+.check input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--c1)}
+footer.site{border-top:1px solid var(--line);margin-top:24px}
+.fgrid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;color:var(--mute);font-size:14px}
+.fgrid b{color:var(--ink)}
+.fgrid p{margin:0}
+@media (max-width:900px){.ed{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.tag.has-th{grid-template-columns:76px minmax(0,1fr)}.th{display:none}}
+@media (max-width:720px){.series,.about{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.calc,.row2{grid-template-columns:minmax(0,1fr)}.res{position:static}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;white-space:normal}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}.series li a{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="site">
+<a class="mark" href="#trang-chu">Vũ Hải Dương</a>
+<nav class="main" aria-label="Chuyên mục">
+<a href="#trang-chu">Trang chủ</a><a href="#supply-chain">Supply chain</a><a href="#du-lich">Du lịch</a><a href="#cuoc-song">Cuộc sống</a><a href="#gioi-thieu">Giới thiệu</a>
+</nav>
+</header>
+
+<main>
+<section data-view="trang-chu">
+<div class="hero">
+<div class="band"><div class="wrap intro"><div>
+<h1>Vũ Hải Dương</h1>
+<p>Ghi lại những gì mình học về supply chain, những chuyến đi và nhiều chuyện xoay quanh cuộc sống.</p>
+<div class="chips">
+<a class="chip" href="#supply-chain"><i class="c-sc">SC</i>Supply chain</a>
+<a class="chip" href="#du-lich"><i class="c-dl">DL</i>Du lịch</a>
+<a class="chip" href="#cuoc-song"><i class="c-cs">CS</i>Cuộc sống</a>
+</div>
+</div>
+<figure class="me"><img src="anh-dai-dien.jpg" alt="Ảnh của Vũ Hải Dương" width="640" height="800"></figure>
+</div></div>
+<svg class="scene" viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><path id="tr" d="M-12 0 L0 -34 L12 0Z"/></defs>
+<circle class="s-sun" cx="720" cy="84" r="44"/>
+<path class="s-far" d="M0 210 C150 150 300 185 430 165 C570 142 700 195 840 162 C980 130 1100 178 1200 158 V340 H0Z"/>
+<rect class="s-wat" x="0" y="214" width="1200" height="84"/>
+<path class="s-shine" d="M520 236h70M640 252h40M760 232h90M980 248h60M1080 236h50M40 250h46"/>
+<g class="ship"><g id="boxes"></g><rect class="s-cabin" x="392" y="186" width="28" height="48" rx="2"/><path class="s-hull" d="M110 232 H440 L414 266 H140 Z"/></g>
+<path class="s-near" d="M0 284 C120 256 260 296 380 274 C520 250 640 296 780 276 C920 256 1060 290 1200 268 V340 H0Z"/>
+<g class="s-tree"><use href="#tr" x="55" y="284"/><use href="#tr" x="84" y="282"/><use href="#tr" x="700" y="290"/><use href="#tr" x="728" y="292"/><use href="#tr" x="1095" y="285"/><use href="#tr" x="1125" y="284"/><use href="#tr" x="1155" y="283"/></g>
+<path class="s-road" d="M-20 345 C220 300 420 340 620 318 C820 296 1000 330 1220 300"/>
+<path class="s-lane" d="M-20 345 C220 300 420 340 620 318 C820 296 1000 330 1220 300"/>
+<g class="s-stop"><circle cx="315" cy="323" r="10"/><circle cx="620" cy="318" r="10"/><circle cx="912" cy="312" r="10"/></g>
+<g><rect class="t-body" x="440" y="290" width="46" height="28" rx="2"/><rect class="t-cab" x="486" y="298" width="20" height="20" rx="3"/><rect class="t-win" x="492" y="301" width="10" height="8" rx="1"/><circle class="t-wh" cx="452" cy="320" r="6"/><circle class="t-wh" cx="474" cy="320" r="6"/><circle class="t-wh" cx="498" cy="320" r="6"/></g>
+</svg>
+</div>
+
+<div class="band" id="seriesband" hidden><div class="wrap">
+<h2>Chuỗi bài nổi bật</h2>
+<div id="series"></div>
+</div></div>
+
+<div class="band"><div class="wrap">
+<h2>Bài mới</h2>
+<div id="latest"></div>
+</div></div>
+</section>
+
+<div id="cats"></div>
+
+<section data-view="gioi-thieu" hidden>
+<div class="band"><div class="wrap about">
+<div>
+<h1>Giới thiệu</h1>
+<p class="lead">Mình là Vũ Hải Dương.</p>
+<p>Blog này là nơi mình chia sẻ những kiến thức học được về supply chain, những chuyến đi du lịch, và nói chung là nhiều thứ xoay quanh cuộc sống của mình.</p>
+<p>Các bài về supply chain dành cho sinh viên và những người muốn vào nghề, cần tìm hiểu supply chain là gì, cũng như những người đã đi làm muốn nâng cấp kỹ năng. Đây cũng là nơi mình tự ghi chép lại những gì đã học.</p>
+<p>Có câu hỏi hay góp ý, bạn cứ để lại bình luận ngay dưới mỗi bài.</p>
+</div>
+<ul id="aboutcats"></ul>
+</div></div>
+</section>
+
+<section data-view="msg" hidden>
+<div class="band"><div class="wrap"><p class="empty" id="msgtext"></p><p><a class="back" href="#trang-chu">← Về trang chủ</a></p></div></div>
+</section>
+
+<div id="posts"></div>
+</main>
+
+<footer class="site"><div class="band" style="padding-block:28px"><div class="wrap fgrid">
+<p><b>Vũ Hải Dương</b><br>Blog cá nhân về supply chain, du lịch và cuộc sống.</p>
+<p>© 2026 Vũ Hải Dương</p>
+</div></div></footer>
+
+<script type="application/json" id="blog-data">{"posts": [{"id": "vi-sao-viet-blog", "title": "Vì sao mình bắt đầu viết blog này", "cat": "cuoc-song", "date": "2026-11-20", "ex": "Một chỗ để ghi lại những gì mình học về supply chain, những chuyến đi và chuyện quanh cuộc sống.", "created": 1, "body": "Blog này là nơi mình ghi lại ba thứ: những gì mình học được về supply chain, những chuyến đi, và nhiều chuyện xoay quanh cuộc sống.\n\nNhững bài về supply chain, mình viết cho các bạn sinh viên hay những ai đang muốn vào nghề và cần hiểu supply chain là gì, và cho những người đã đi làm muốn nâng cấp kỹ năng.\n\nMình cũng viết cho chính mình: ghi lại để nhớ lâu hơn, và để sau này đọc lại.\n\nNếu bạn có câu hỏi hay muốn góp ý, cứ để lại bình luận ngay dưới mỗi bài."}, {"id": "supply-chain-la-gi", "title": "Supply chain là gì? Hiểu nhanh qua một ổ bánh mì", "cat": "supply-chain", "date": "2026-11-24", "ex": "Từ hạt lúa mì tới ổ bánh trên tay bạn lúc 6 giờ sáng: ba dòng chảy và năm nhóm việc làm nên một chuỗi cung ứng.", "created": 2, "body": "Mỗi sáng bạn ghé xe bánh mì đầu hẻm, trả tiền, cầm ổ bánh nóng rồi đi. Chuyện chỉ mất một phút, nhưng để ổ bánh có mặt đúng lúc đó, rất nhiều việc đã diễn ra từ trước: lúa mì được trồng và nhập khẩu, nhà máy xay thành bột, xe tải chở bột về lò, thợ nhào bột và nướng từ lúc trời còn tối, rồi bánh được chở tới từng xe bán.\n\nToàn bộ chuỗi các bước đó gọi là **chuỗi cung ứng** (supply chain).\n\n## Một định nghĩa dễ nhớ\nChuỗi cung ứng là mạng lưới các doanh nghiệp, con người, hoạt động, thông tin và nguồn lực cùng tham gia đưa một sản phẩm từ nguyên liệu thô tới tay người dùng cuối. Quản trị chuỗi cung ứng là làm cho mạng lưới đó chạy trơn tru: đủ hàng khi khách cần, với chi phí hợp lý.\n\n## Ba dòng chảy trong chuỗi\n- **Dòng hàng hóa** đi xuôi: từ nhà cung cấp lúa mì, qua nhà máy bột, lò bánh, tới người mua.\n- **Dòng thông tin** đi cả hai chiều: đơn đặt hàng và dự báo đi ngược lên, lịch giao hàng và tình trạng tồn kho đi xuống.\n- **Dòng tiền** đi ngược: từ người mua về xe bánh mì, về lò, về nhà máy bột.\n\nNhiều vấn đề trong chuỗi cung ứng không nằm ở hàng hóa mà ở thông tin: biết sai, biết chậm, hoặc không chia sẻ cho nhau.\n\n## Năm nhóm việc chính\nMô hình SCOR, một khung tham chiếu phổ biến trong ngành, chia công việc của chuỗi cung ứng thành các nhóm dưới đây. Áp vào tiệm bánh mì sẽ dễ hình dung hơn:\n\n| Nhóm việc | Ở tiệm bánh mì |\n|---|---|\n| **Plan** (lập kế hoạch) | Dự đoán sáng mai bán được bao nhiêu ổ, quyết định nướng mấy mẻ và đặt bao nhiêu bột. |\n| **Source** (mua hàng) | Chọn nhà cung cấp, đặt bột, men, bơ sao cho đủ dùng mà không để quá lâu. |\n| **Make** (sản xuất) | Nhào bột, ủ, nướng từ khoảng 3 giờ sáng. |\n| **Deliver** (giao hàng) | Chở bánh tới các xe bán trước giờ mọi người đi làm. |\n| **Return** (hoàn trả) | Nhận lại bánh lỗi, trả lại bao bột kém chất lượng cho nhà cung cấp. |\n\nPhiên bản mới hơn của SCOR sắp xếp lại các nhóm này chi tiết hơn, nhưng năm nhóm trên là đủ để bắt đầu.\n\n## Vì sao làm supply chain lại khó?\nVì luôn phải cân hai thứ kéo ngược nhau. Lò nướng dư thì bánh nguội phải bỏ, tốn tiền. Nướng thiếu thì khách tới không còn bánh, mất doanh thu và mất lòng khách. Muốn chắc chắn không hết hàng thì phải giữ nhiều tồn kho, mà tồn kho thì tốn tiền.\n\nThêm nữa, một thay đổi nhỏ ở phía khách hàng có thể bị khuếch đại dần khi đi ngược lên chuỗi. Khách mua nhiều hơn một chút, xe bánh mì đặt thêm cho chắc, lò lại đặt bột nhiều hơn nữa cho an toàn. Hiện tượng này có tên là **hiệu ứng roi da** (bullwhip effect).\n\n## Bắt đầu học từ đâu?\n- Chọn một sản phẩm quen thuộc và tự vẽ chuỗi cung ứng của nó: ai cung cấp gì, hàng đi qua đâu, thông tin đi thế nào.\n- Nắm vài khái niệm nền: dự báo nhu cầu, tồn kho, lead time, mức phục vụ.\n- Học dần công cụ: Excel trước, các hệ thống lập kế hoạch sau.\n\nBài tiếp theo trong chuỗi: [Tồn kho an toàn: tính thế nào cho khỏi đoán mò](#bai-ton-kho-an-toan)."}, {"id": "ton-kho-an-toan", "title": "Tồn kho an toàn: tính thế nào cho khỏi đoán mò", "cat": "supply-chain", "date": "2026-11-28", "ex": "Công thức tồn kho an toàn khi nhu cầu và lead time cùng dao động, kèm ví dụ số và một máy tính nhỏ để tự thử.", "created": 3, "body": "Nếu ngày nào khách cũng mua đúng 200 thùng và nhà cung cấp lúc nào cũng giao đúng 4 ngày, bạn chỉ cần đặt hàng đúng lúc là không bao giờ hết hàng. Thực tế thì không như vậy: có ngày bán 150, có ngày bán 260; có lần hàng về sau 3 ngày, có lần 6 ngày.\n\n**Tồn kho an toàn** (safety stock) là lượng hàng giữ thêm để hấp thụ những dao động đó. Câu hỏi là giữ bao nhiêu thì đủ mà không thừa.\n\n## Trường hợp 1: chỉ nhu cầu dao động\nKhi lead time ổn định, công thức quen thuộc là:\n\n> SS = Z × σd × √L\n\n- **σd**: độ lệch chuẩn của nhu cầu theo ngày.\n- **L**: lead time, tính bằng ngày, cùng đơn vị thời gian với σd.\n- **Z**: hệ số ứng với mức phục vụ mong muốn. 90% là 1,28; 95% là 1,65; 98% là 2,05; 99% là 2,33.\n\nVí dụ: trung bình bán 200 thùng mỗi ngày, độ lệch chuẩn 40 thùng, lead time 4 ngày, muốn mức phục vụ 95%:\n\n> SS = 1,65 × 40 × √4 = 1,65 × 40 × 2 = 132 thùng\n\nĐiểm đặt hàng lại bằng nhu cầu trong thời gian chờ hàng cộng tồn kho an toàn: 200 × 4 + 132 = 932 thùng. Tồn kho xuống tới mức này thì đặt hàng.\n\n## Trường hợp 2: lead time cũng dao động\nKhi thời gian giao hàng cũng lúc nhanh lúc chậm, cần cộng thêm phần biến động của lead time:\n\n> SS = Z × √(L × σd² + d² × σL²)\n\nTrong đó **d** là nhu cầu trung bình mỗi ngày và **σL** là độ lệch chuẩn của lead time. Với ví dụ trên, nếu lead time lệch chuẩn 1 ngày:\n\n> SS = 1,65 × √(4 × 40² + 200² × 1²) = 1,65 × √46.400 ≈ 355 thùng\n\nTồn kho an toàn tăng gần gấp ba, dù lead time chỉ dao động khoảng một ngày. Lý do: trong con số 46.400, phần do lead time là 40.000, tức khoảng 86%. Trong trường hợp như ví dụ này, làm việc với nhà cung cấp để giao đúng hẹn sẽ giảm tồn kho nhiều hơn là cố dự báo nhu cầu chính xác hơn.\n\n## Tự thử với số của bạn\n[[may-tinh-ton-kho]]\n\n## Vài lưu ý khi dùng\n- Mức phục vụ ở đây là xác suất không hết hàng trong một chu kỳ đặt hàng, khác với tỷ lệ đáp ứng đơn hàng (fill rate).\n- Công thức giả định nhu cầu có phân phối chuẩn và các ngày độc lập với nhau. Hàng bán chậm hoặc theo mùa cần cách tính khác.\n- Nhu cầu, độ lệch chuẩn và lead time phải cùng một đơn vị thời gian: cùng ngày, hoặc cùng tuần.\n- Nên tính lại định kỳ, vì nhu cầu và nhà cung cấp đều thay đổi."}, {"id": "hanh-ly-ba-ngay", "title": "Danh sách hành lý gọn cho chuyến đi ba ngày", "cat": "du-lich", "date": "2026-12-01", "ex": "Lên danh sách theo nhu cầu từng ngày rồi mới chọn đồ: đi nhẹ hơn mà không thiếu thứ gì.", "created": 4, "body": "Chuyến đi ngắn mà xách theo một vali đầy thì vừa mệt vừa mất thời gian tìm đồ. Cách mình soạn hành lý giống như lập kế hoạch: bắt đầu từ nhu cầu, rồi mới tới đồ đạc.\n\n## Bắt đầu từ lịch trình\nViết ra mỗi ngày sẽ làm gì: đi bộ nhiều, tắm biển, leo núi hay ăn tối ở chỗ lịch sự. Từ đó mới biết cần giày gì, áo gì, có cần áo khoác hay không.\n\n## Quần áo\n- Chọn đồ phối được với nhau: hai quần và ba áo là đủ cho ba ngày.\n- Một áo khoác mỏng cho buổi tối trời lạnh, trên xe hay trên máy bay.\n- Một đôi giày đi bộ thoải mái, thêm đôi dép nếu có đi biển.\n\n## Giấy tờ và tiền\n- Căn cước, vé, xác nhận đặt phòng.\n- Chụp ảnh giấy tờ, lưu trong điện thoại phòng khi thất lạc.\n- Một ít tiền mặt cho những chỗ không nhận chuyển khoản.\n\n## Đồ điện tử\n- Sạc điện thoại, sạc dự phòng, tai nghe.\n- Đi máy bay thì để sạc dự phòng trong hành lý xách tay, không để trong hành lý ký gửi.\n\n## Đồ cá nhân\n- Thuốc dùng hằng ngày và vài thứ cơ bản như thuốc say xe, băng cá nhân.\n- Đồ vệ sinh cỡ nhỏ. Nếu chỉ mang hành lý xách tay, xem trước quy định về chất lỏng của hãng bay.\n\n## Mẹo nhỏ\nĐể sẵn một túi “luôn mang” gồm sạc, tai nghe, bản sao giấy tờ và thuốc cơ bản. Lần sau chỉ cần bỏ túi vào balo, khỏi soạn lại từ đầu."}], "series": {"name": "Supply chain cho người mới", "desc": "Hai bài mở đầu: hiểu chuỗi cung ứng là gì, rồi tính tồn kho an toàn.", "posts": ["supply-chain-la-gi", "ton-kho-an-toan"]}}</script>
+<script>
+{
+const CATS={
+"supply-chain":{name:"Supply chain",code:"SC",cls:"c-sc",desc:"Ghi chép những gì mình học về chuỗi cung ứng, cho người mới tìm hiểu và người đi làm muốn nâng cấp kỹ năng."},
+"du-lich":{name:"Du lịch",code:"DL",cls:"c-dl",desc:"Những chuyến đi, lịch trình và kinh nghiệm chuẩn bị."},
+"cuoc-song":{name:"Cuộc sống",code:"CS",cls:"c-cs",desc:"Nhiều chuyện xoay quanh cuộc sống thường ngày."}
+};
+const $=id=>document.getElementById(id);
+const $v=k=>document.querySelector('[data-view="'+CSS.escape(k)+'"]');
+const use=n=>window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=d=>{const [y,m,dd]=d.split("-");return dd+"/"+m+"/"+y};
+const today=()=>{const t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
+const readMin=b=>Math.max(1,Math.round(b.split(/\s+/).filter(Boolean).length/230));
+const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);
+
+const CALC=`<div class="calc"><div>
+<label>Nhu cầu trung bình mỗi ngày (d)<input data-k="d" type="number" min="0" step="any" inputmode="decimal" value="200"></label>
+<label>Độ lệch chuẩn nhu cầu mỗi ngày (σd)<input data-k="sd" type="number" min="0" step="any" inputmode="decimal" value="40"></label>
+<label>Lead time trung bình, ngày (L)<input data-k="l" type="number" min="0" step="any" inputmode="decimal" value="4"></label>
+<label>Độ lệch chuẩn lead time, ngày (σL)<input data-k="sl" type="number" min="0" step="any" inputmode="decimal" value="1"></label>
+<label>Mức phục vụ<select data-k="z"><option value="90">90%</option><option value="95" selected>95%</option><option value="97">97%</option><option value="98">98%</option><option value="99">99%</option></select></label>
+<button type="button" class="ghost" data-reset>Về số của ví dụ</button>
+</div><div class="res" aria-live="polite"></div></div>`;
+const Z={"90":1.28,"95":1.65,"97":1.88,"98":2.05,"99":2.33};
+const DEF={d:"200",sd:"40",l:"4",sl:"1",z:"95"};
+const num=x=>Math.round(x).toLocaleString("vi-VN");
+function calcRun(c){
+const f=k=>c.querySelector('[data-k="'+k+'"]');
+const g=k=>parseFloat(String(f(k).value).replace(",","."));
+const d=g("d"),sd=g("sd"),L=g("l"),sl=g("sl"),z=Z[f("z").value],out=c.querySelector(".res");
+if([d,sd,L,sl].some(x=>!isFinite(x)||x<0)){out.innerHTML='<span class="k">Chưa tính được</span><p>Nhập số không âm vào cả bốn ô.</p>';return}
+const a=L*sd*sd,b=d*d*sl*sl,ss=z*Math.sqrt(a+b),rop=d*L+ss,share=a+b>0?Math.round(b/(a+b)*100):0;
+out.innerHTML=`<span class="k">Tồn kho an toàn</span><span class="big">${num(ss)}</span><span class="k">Điểm đặt hàng lại</span><span class="mid">${num(rop)}</span><p>${a+b>0?`Khoảng ${share}% độ biến động đến từ lead time, ${100-share}% từ nhu cầu.`:"Không có biến động nào, nên không cần tồn kho an toàn."}</p>`;
+}
+
+/* Post text is stored data: escape first, then apply a few safe formats. */
+const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+|#[a-z0-9-]+)\)/g,'<a href="$2">$1</a>');
+const IMG=/^!\[([^\]]*)\]\(\/_blob\/([A-Za-z0-9_-]{8,64})\)$/;
+const special=t=>/^(## |- |> |\|)/.test(t)||t.trim()==="[[may-tinh-ton-kho]]"||IMG.test(t.trim());
+const firstImg=b=>{const m=/!\[[^\]]*\]\(\/_blob\/([A-Za-z0-9_-]{8,64})\)/.exec(b);return m?m[1]:""};
+function md(src){
+const L=String(src).replace(/\r/g,"").split("\n");let o="",i=0;
+while(i<L.length){
+const t=L[i].trimStart();
+if(!t){i++;continue}
+if(t.trim()==="[[may-tinh-ton-kho]]"){o+=CALC;i++;continue}
+const im=IMG.exec(t.trim());if(im){o+=`<figure class="pic"><img src="/_blob/${im[2]}" alt="${esc(im[1])}" loading="lazy">${im[1].trim()?`<figcaption>${esc(im[1])}</figcaption>`:""}</figure>`;i++;continue}
+if(t.startsWith("## ")){o+="<h2>"+inl(t.slice(3))+"</h2>";i++;continue}
+if(t.startsWith("- ")){let it="";while(i<L.length&&L[i].trimStart().startsWith("- ")){it+="<li>"+inl(L[i].trimStart().slice(2))+"</li>";i++}o+="<ul>"+it+"</ul>";continue}
+if(t.startsWith("> ")){const b=[];while(i<L.length&&L[i].trimStart().startsWith("> ")){b.push(inl(L[i].trimStart().slice(2)));i++}o+='<div class="formula">'+b.join("<br>")+"</div>";continue}
+if(t.startsWith("|")){let rows=[];while(i<L.length&&L[i].trimStart().startsWith("|")){rows.push(L[i].trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));i++}
+rows=rows.filter(r=>!r.every(c=>/^:?-{2,}:?$/.test(c)));const h=rows.shift()||[];
+o+='<div class="tw"><table class="stack"><thead><tr>'+h.map(c=>"<th>"+inl(c)+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+r.map((c,j)=>'<td data-l="'+esc(h[j]||"")+'">'+inl(c)+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";continue}
+const p=[];while(i<L.length&&L[i].trim()&&!special(L[i].trimStart())){p.push(inl(L[i]));i++}
+if(!p.length){p.push(inl(L[i]));i++}
+o+="<p>"+p.join("<br>")+"</p>";
+}
+return o}
+const autoEx=b=>{const p=String(b).split(/\n\s*\n/).map(x=>x.trim()).find(x=>x&&!special(x))||"";const t=p.replace(/\*\*|\]\([^)]*\)|\[/g,"").replace(/\s+/g," ");return t.length>160?t.slice(0,157).replace(/\s+\S*$/,"")+"…":t};
+
+let POSTS=[],SERIES=null,state="loading",db=null,isOwner=false,ownerKnown=false,editing=null,pendingEdit=null,lastKey="",busy=false,sDirty=false;
+const norm=(id,d)=>{if(!/^[a-z0-9-]{1,80}$/.test(id)||!d)return null;const title=String(d.title||"").trim();if(!title)return null;const body=String(d.body||""),rawEx=String(d.ex||"").trim();return{slug:id,title,cat:CATS[d.cat]?d.cat:"cuoc-song",date:isDate(d.date)?d.date:"2026-01-01",rawEx,ex:rawEx||autoEx(body),body,sample:d.sample===true,created:Number(d.created)||0}};
+const normSeries=d=>({name:String(d.name||""),desc:String(d.desc||""),posts:Array.isArray(d.posts)?d.posts.filter(s=>typeof s==="string"&&/^[a-z0-9-]+$/.test(s)):[],sample:d.sample===true});
+const stateMsg=()=>({loading:"Đang tải bài viết…",slow:"Chưa tải được bài viết. Kiểm tra kết nối mạng rồi mở lại trang.",none:"Bài viết chỉ hiển thị khi bạn đăng nhập Claude và có quyền xem trang này.",err:"Không tải được bài viết lúc này."})[state]||"";
+const dbErr=e=>{const c=e&&e.code;return c==="quota_exceeded"?"Kho bài viết đã đầy, cần xóa bớt bài cũ.":c==="invalid_argument"?"Chưa lưu được: bạn không có quyền ghi, hoặc bài quá dài.":c==="resource_exhausted"?"Thao tác hơi nhanh, đợi vài giây rồi thử lại.":"Chưa lưu được lúc này, bạn thử lại sau."};
+
+const tag=p=>{const c=CATS[p.cat],th=firstImg(p.body);return `<a class="tag${th?" has-th":""}" href="#bai-${p.slug}"><span class="stub ${c.cls}"><b>${c.code}</b><small>${fmt(p.date)}</small></span><span class="tx"><h3>${esc(p.title)}</h3><p>${esc(p.ex)}</p><span class="meta"><span>${c.name}</span><span>${readMin(p.body)} phút đọc</span>${p.sample?"<span>Bài mẫu</span>":""}</span></span>${th?`<span class="th"><img src="/_blob/${th}" alt="" loading="lazy"></span>`:""}</a>`};
+const postView=p=>{const c=CATS[p.cat];return `<section data-view="bai-${p.slug}" hidden><div class="band"><article class="post" data-comment-target>
+<a class="back" href="#${p.cat}">← ${c.name}</a>
+<h1>${esc(p.title)}</h1>
+<div class="meta"><span>${fmt(p.date)}</span><span>${readMin(p.body)} phút đọc</span><span>${c.name}</span></div>
+${p.sample?'<p class="note">Bài mẫu để xem bố cục; sửa hoặc xóa khi bạn sẵn sàng.</p>':""}
+<div class="body">${md(p.body)}</div>
+<section class="cmt"><h2>Bình luận và câu hỏi</h2><p class="note">Đăng nhập GitHub để bình luận hoặc đặt câu hỏi về bài này.</p><div class="cmt-slot"></div></section>
+</article></div></section>`};
+
+function renderSeries(){
+const band=$("seriesband"),box=$("series");
+const ps=SERIES?SERIES.posts.map(s=>POSTS.find(p=>p.slug===s)).filter(Boolean):[];
+if(ps.length){band.hidden=false;box.className="series";box.innerHTML=`<div><h3>${esc(SERIES.name||"Chuỗi bài")}</h3>${SERIES.desc?`<p>${esc(SERIES.desc)}</p>`:""}${SERIES.sample?'<p class="snote">Chuỗi mẫu: đổi tên và chọn bài trong phần Viết bài.</p>':""}</div><ol>${ps.map((p,i)=>`<li><a href="#bai-${p.slug}"><span>Bài ${i+1}</span><b>${esc(p.title)}</b><span>${readMin(p.body)} phút đọc</span></a></li>`).join("")}</ol>`}
+else if(isOwner&&state==="ok"){band.hidden=false;box.className="empty";box.textContent="Chưa chọn chuỗi bài nổi bật. Chọn trong phần Viết bài, mục Chuỗi bài nổi bật."}
+else band.hidden=true;
+}
+function renderSeriesForm(){
+$("s-name").value=SERIES?SERIES.name:"";$("s-desc").value=SERIES?SERIES.desc:"";
+const sel=new Set(SERIES?SERIES.posts:[]),list=[...POSTS].sort((a,b)=>a.date.localeCompare(b.date)||a.created-b.created);
+$("s-list").innerHTML=list.length?'<p class="lbl2">Chọn bài trong chuỗi</p>'+list.map(p=>`<label class="check"><input type="checkbox" value="${p.slug}"${sel.has(p.slug)?" checked":""}><span>${esc(p.title)}</span></label>`).join(""):'<p class="note">Chưa có bài nào để chọn.</p>';
+$("s-status").textContent="";sDirty=false;
+}
+function renderAll(){
+const m=stateMsg(),news=[...POSTS].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+const empty=t=>`<p class="empty">${t}</p>`,grid=l=>`<div class="grid">${l.map(tag).join("")}</div>`;
+$("latest").innerHTML=m?empty(m):news.length?grid(news):empty(isOwner?"Chưa có bài nào. Bấm Viết bài ở trên để đăng bài đầu tiên.":"Chưa có bài nào.");
+$("cats").innerHTML=Object.entries(CATS).map(([k,c])=>{const l=news.filter(p=>p.cat===k);return `<section data-view="${k}" hidden><div class="band cathead ${c.cls}"><div class="wrap"><h1>${c.name}</h1><p>${c.desc}</p></div></div><div class="band"><div class="wrap">${m?empty(m):l.length?grid(l):empty("Chưa có bài nào trong chuyên mục này.")}</div></div></section>`}).join("");
+$("posts").innerHTML=[...POSTS].sort((a,b)=>a.created-b.created||a.slug.localeCompare(b.slug)).map(postView).join("");
+$("posts").querySelectorAll(".calc").forEach(calcRun);
+renderSeries();
+show(false);
+}
+$("aboutcats").innerHTML=Object.entries(CATS).map(([k,c])=>`<li><a href="#${k}"><i class="${c.cls}">${c.code}</i><div><b>${c.name}</b><span>${c.desc}</span></div></a></li>`).join("");
+
+function show(sc){
+const key=decodeURIComponent(location.hash.slice(1))||"trang-chu";
+let v=null,msg="";
+if(key==="viet-bai"){if(isOwner)v=$v(key);else msg=ownerKnown?"Trang này chỉ dành cho chủ blog.":"Đang tải…"}
+else if(key!=="msg"){v=$v(key);if(!v&&key.startsWith("bai-"))msg=stateMsg()||"Không tìm thấy bài viết này. Có thể bài đã bị xóa."}
+if(!v&&msg){$("msgtext").textContent=msg;v=$v("msg")}
+if(!v)v=$v("trang-chu");
+for(const x of document.querySelectorAll("[data-view]"))x.hidden=x!==v;
+const vk=v.dataset.view;
+mountComments(vk);
+lastKey=vk;
+const nk=vk.startsWith("bai-")?(POSTS.find(p=>"bai-"+p.slug===vk)||{}).cat:vk;
+for(const a of document.querySelectorAll("nav.main a")){if(a.getAttribute("href")==="#"+nk)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}
+if(sc)window.scrollTo(0,0);
+}
+
+document.addEventListener("input",e=>{const c=e.target.closest&&e.target.closest(".calc");if(c)calcRun(c)});
+document.addEventListener("click",e=>{const rs=e.target.closest("[data-reset]");if(!rs)return;const c=rs.closest(".calc");for(const [k,v] of Object.entries(DEF))c.querySelector('[data-k="'+k+'"]').value=v;calcRun(c)});
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"){const f=t.closest(".pic");if(f)f.classList.add("broken");const th=t.closest(".th");if(th)th.hidden=true}},true);
+
+/* Comments: giscus, configured by giscus.json next to this page */
+let GISCUS=null,gReady=false,giscusFor="";
+function mountComments(vk){
+if(!gReady||!vk.startsWith("bai-")||giscusFor===vk)return;
+const slot=document.querySelector('[data-view="'+CSS.escape(vk)+'"] .cmt-slot');if(!slot)return;
+for(const x of document.querySelectorAll(".cmt-slot"))if(x!==slot)x.textContent="";
+giscusFor=vk;slot.textContent="";
+if(!GISCUS){const p=document.createElement("p");p.className="empty";p.textContent="Phần bình luận đang được thiết lập.";slot.appendChild(p);return}
+const g=document.createElement("div");g.className="giscus";slot.appendChild(g);
+const sc=document.createElement("script");sc.src="https://giscus.app/client.js";sc.async=true;sc.crossOrigin="anonymous";
+const at={"data-repo":GISCUS.repo,"data-repo-id":GISCUS.repoId,"data-category":GISCUS.category,"data-category-id":GISCUS.categoryId,"data-mapping":"specific","data-term":vk,"data-strict":"1","data-reactions-enabled":"1","data-emit-metadata":"0","data-input-position":"top","data-theme":"preferred_color_scheme","data-lang":"vi","data-loading":"lazy"};
+for(const [k,v] of Object.entries(at))sc.setAttribute(k,v);
+slot.appendChild(sc);
+}
+
+const DATA=JSON.parse(document.getElementById("blog-data").textContent);
+POSTS=(DATA.posts||[]).map(p=>norm(p.id,p)).filter(Boolean);
+SERIES=DATA.series?normSeries(DATA.series):null;
+state="ok";ownerKnown=true;
+
+addEventListener("hashchange",()=>show(true));
+const bx=$("boxes"),cols=["#c43e14","#f2c14e","#f5f7f9","#2f7fb5","#e8572a"];
+let seed=7,svg="";
+for(let r=0;r<2;r++)for(let i=0;i<(r?6:8);i++){seed=seed*16807%2147483647;svg+=`<rect x="${130+i*33}" y="${217-r*15}" width="31" height="14" rx="1.5" fill="${cols[seed%cols.length]}"/>`}
+bx.innerHTML=svg;
+renderAll();
+
+fetch("giscus.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{
+if(j&&/^[\w.-]+\/[\w.-]+$/.test(String(j.repo))&&j.repoId&&j.categoryId)GISCUS={repo:String(j.repo),repoId:String(j.repoId),category:String(j.category||""),categoryId:String(j.categoryId)};
+gReady=true;giscusFor="";mountComments(lastKey);
+});
+}
+</script>
+</body>
+</html>
