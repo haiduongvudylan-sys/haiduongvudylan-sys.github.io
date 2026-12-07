@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juice SCM Planning Model</title>
+<meta name="claude:search" content="Mô hình lập kế hoạch chuỗi cung ứng cho một công ty nước ép giả định. Người dùng nhập quyết định Sales, Supply Chain, Operations, Purchasing rồi bấm Calculate để xem KPI, P&amp;L chi tiết và ROI. Giao diện kiểu game mô phỏng với tab và thanh phương án bên trái.">
+<style>
+:root{--or:#f39200;--or2:#fde9d9;--dk:#2f2f2f;--gr:#5a5a5a;--ln:#e3e3e3;--bg:#f4f4f4;--txt:#222;--good:#1a7f37;--bad:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:var(--txt);background:var(--bg)}
+#app{display:flex;min-height:100vh}
+#side{width:92px;background:var(--dk);color:#fff;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:10px;position:sticky;top:0;height:100vh}
+#side .logo{font-weight:bold;font-size:15px;color:var(--or);margin-bottom:6px;text-align:center;line-height:1.1}
+.rnd{width:46px;height:46px;border-radius:50%;border:2px solid var(--or);display:flex;align-items:center;justify-content:center;font-weight:bold;cursor:pointer;color:#fff;font-size:16px;background:transparent}
+.rnd.on{background:var(--or)}
+.rnd.add{border-style:dashed;color:var(--or)}
+.slab{font-size:10px;color:#bbb;margin-top:-6px;text-align:center;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#side button.tool{width:76px;font-size:11px;padding:6px 2px;border:1px solid #666;background:#3d3d3d;color:#eee;border-radius:4px;cursor:pointer}
+#side button.tool:hover{border-color:var(--or)}
+#side a.tool{display:block;box-sizing:border-box;text-align:center;text-decoration:none;line-height:1.3}
+#side a.tool.back{width:76px;padding:7px 2px;font-size:11px;border:1px solid var(--or);border-radius:4px;background:var(--or);color:#fff;font-weight:bold;margin-bottom:4px}
+#side a.tool.back:hover,#side a.tool.back:focus-visible{filter:brightness(1.1);outline:2px solid #fff;outline-offset:1px}
+html.embed #bBack{display:none}
+#main{flex:1;min-width:0}
+#demo{background:#2f2f2f;color:#fde9d9;font-size:12px;padding:5px 18px}
+#demo b{color:var(--or)}
+#top{background:#fff;border-bottom:3px solid var(--or);padding:10px 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#top h1{font-size:17px;margin:0;font-weight:bold}
+#top .sub{color:#777;font-size:12px}
+.chip{border-radius:4px;padding:6px 10px;background:var(--or2);font-size:12px}
+.chip b{font-size:16px;display:block}
+.chip.big{background:var(--or);color:#fff}
+.chip .d{font-size:11px}
+#tabs{display:flex;background:#fff;border-bottom:1px solid var(--ln);padding:0 18px;overflow-x:auto}
+#tabs div{padding:10px 16px;cursor:pointer;font-weight:bold;color:var(--gr);border-bottom:3px solid transparent;white-space:nowrap}
+#tabs div.on{color:var(--or);border-bottom-color:var(--or)}
+#subtabs{display:flex;gap:6px;padding:10px 18px 0}
+#subtabs div{padding:6px 14px;border-radius:14px;cursor:pointer;background:#e7e7e7;font-size:12px}
+#subtabs div.on{background:var(--gr);color:#fff}
+#content{padding:12px 18px 40px;display:flex;gap:16px;align-items:flex-start}
+#pane{flex:1;min-width:0;overflow-x:auto}
+#explain{width:360px;position:sticky;top:10px;background:#fff;border:1px solid var(--ln);border-top:3px solid var(--or);padding:12px;display:none;max-height:92vh;overflow:auto}
+#explain h3{margin:0 0 6px;font-size:14px}
+#explain .f{font-family:Consolas,monospace;font-size:12px;background:#faf6f0;border-left:3px solid var(--or);padding:6px 8px;margin:6px 0;white-space:pre-wrap}
+#explain .x{float:right;cursor:pointer;color:#999}
+fieldset{background:#fff;border:1px solid var(--ln);border-radius:4px;margin:0 0 12px;padding:8px 12px 12px}
+legend{font-weight:bold;color:var(--or);padding:0 6px}
+table{border-collapse:collapse;width:100%}
+th{background:var(--gr);color:#fff;font-weight:bold;font-size:12px;padding:6px 8px;text-align:left;vertical-align:bottom}
+td{padding:5px 8px;border-bottom:1px solid var(--ln);vertical-align:middle}
+td.n,th.n{text-align:right}
+tr.tot td{font-weight:bold;background:#f7f7f7}
+tr.hl td{background:var(--or2);font-weight:bold}
+td.k{cursor:pointer;color:#0b4f8a}
+td.k:hover{background:#fff4e5;text-decoration:underline}
+input,select{font-family:inherit;font-size:12px;padding:3px 4px;border:1px solid #bbb;border-radius:3px;background:#fffbea;width:100%}
+input[type=number]{text-align:right}
+.note{color:#777;font-size:11px;margin-top:6px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bar{height:8px;background:#eee;border-radius:4px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--or)}
+.bar i.r{background:var(--bad)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:9}
+#modal .box{background:#fff;padding:16px;border-radius:6px;width:min(720px,94vw);max-height:90vh;overflow:auto;line-height:1.5}
+#modal textarea{width:100%;height:220px;font-family:Consolas,monospace;font-size:11px}
+.btn{background:var(--or);color:#fff;border:0;padding:7px 14px;border-radius:4px;cursor:pointer;font-weight:bold}
+.btn.g{background:#888}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+#bCalc{background:var(--or);color:#fff;border:0;padding:10px 22px;border-radius:4px;font-weight:bold;font-size:14px;cursor:pointer;letter-spacing:.3px}
+#bCalc{position:relative}#bCalc:hover{filter:brightness(1.08)}
+#bCalc.dirty{animation:pulse 2.5s ease-in-out infinite}
+#bCalc.dirty::after{content:'';position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:#c0392b;border:2px solid #fff}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(243,146,0,.55);transform:scale(1)}50%{box-shadow:0 0 0 8px rgba(243,146,0,0);transform:scale(1.03)}}
+#calcSt{font-size:12px;color:#777}#calcSt.dirty{color:var(--bad);font-weight:bold}
+.empty{background:#fff;border:1px dashed #ccc;border-radius:4px;padding:28px;text-align:center;color:#777}
+.stale{background:#fff3cd;border:1px solid #f0c36d;padding:7px 10px;border-radius:4px;margin-bottom:10px;font-size:12px}
+tr.g td{font-weight:bold;background:#f7f7f7}tr.s td:first-child{padding-left:26px;color:#444}tr.s2 td:first-child{padding-left:44px;color:#666;font-size:12px}
+td.pct{color:#888;font-size:12px;text-align:right}
+.dlb{margin-top:10px;background:#a3214a;color:#fff;border:0;border-radius:12px;padding:5px 12px;font-size:12px;cursor:pointer}.dlb:hover{filter:brightness(1.12)}
+#tabs div.ic{margin-left:auto;color:#0b4f8a}#tabs div.ic.on{color:var(--or)}
+tr.hl td{background:var(--or2);font-weight:bold}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+</style>
+<script>(function(){
+/* The model is only ever shown inside the blog's window. Opened on its own (new tab, old link), it sends the reader back to the post they were reading and opens the window there. */
+var emb=false;try{emb=location.hash==="#embed"&&parent!==window&&!!parent.document}catch(e){}
+if(emb){document.documentElement.classList.add("embed");return}
+document.documentElement.style.visibility="hidden";
+var h="#bai-tfc-2-lam-quen-mo-hinh-juice-scm";
+try{var p=JSON.parse(localStorage.getItem("vhd-pos")||"null");if(p&&/^#[a-z0-9-]+$/.test(p.hash||""))h=p.hash;
+var now=String(Date.now());localStorage.setItem("vhd-open",now);localStorage.setItem("vhd-return",now)}catch(e){window.name="vhd-open-model"}
+location.replace("../index.html"+h);
+})();</script>
+</head>
+<body>
+<div id="app">
+  <div id="side">
+    <a class="tool back" id="bBack" href="../index.html#bai-tfc-2-lam-quen-mo-hinh-juice-scm" title="Quay lại bài viết trên blog">← Về blog</a>
+    <div class="logo">SCM<br>Sim</div>
+    <div id="rounds" style="display:flex;flex-direction:column;align-items:center;gap:10px"></div>
+    <div style="flex:1"></div>
+    <button class="tool" id="bReset">Về ví dụ</button>
+    <button class="tool" id="bXls">Xuất Excel</button>
+  </div>
+  <div id="main">
+    <div id="top">
+      <div><h1>Juice SCM Planning Model</h1></div>
+      <button id="bCalc">Calculate</button>
+      <div style="flex:1"></div>
+      <div id="chips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    </div>
+    <div id="tabs"></div>
+    <div id="subtabs"></div>
+    <div id="content"><div id="pane"></div></div>
+  </div>
+</div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<script>/* Planning engine – Sales → Supply Chain → Operations → Purchasing → Finance.
+   Đơn vị: tuần, trừ khi ghi "round" (26 tuần). */
+(function (root) {
+  const W = 26;
+  const Phi = x => { const t = 1 / (1 + 0.2316419 * Math.abs(x)); const d = 0.3989423 * Math.exp(-x * x / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; };
+  const interp = (x, xs, ys) => { if (x <= xs[0]) return ys[0]; for (let k = 1; k < xs.length; k++) if (x <= xs[k]) return ys[k - 1] + (ys[k] - ys[k - 1]) * (x - xs[k - 1]) / (xs[k] - xs[k - 1]); return ys[ys.length - 1]; };
+  const softplus = (h, cap, p) => { const [a, b, s] = p; return a * s * Math.log1p(Math.exp((h - b * cap) / s)); };
+
+  function run(D, P) {
+    const { CUST, COMP, PROD, BUYERS } = P.names;
+    const R = { sales: {}, scm: {}, ops: {}, pur: {}, fin: {}, trace: {} };
+    // ================= SALES: demand, contract index, revenue =================
+    const dfac = CUST.map((c, j) => P.base_rev[c][D.promo[j]] / P.base_rev[c][2]);
+    const dcp = CUST.map((c, j) => PROD.map((p, i) => (P.demand_mid[`${j}|${i}`] || 0) * dfac[j]));
+    const Dp = PROD.map((p, i) => dcp.reduce((s, r) => s + r[i], 0));
+    const ci = CUST.map((c, j) => {
+      const m = P.ci_cust[c], x = { sl: D.slc[j], sh: D.sh[j], pt: D.cpt[j], od14: +(D.od[j] == 14), od17: +(D.od[j] == 17), od20: +(D.od[j] == 20), tu1: +(D.tu[j] == 1), tu2: +(D.tu[j] == 2), pr0: +(D.promo[j] == 0), pr1: +(D.promo[j] == 1), pr3: +(D.promo[j] == 3), ndel: P.ndel[j], sl2: (D.slc[j] - 95) ** 2, sh2: (D.sh[j] - 75) ** 2, pt2: (D.cpt[j] - 4) ** 2 };
+      (R.trace.ciCust = R.trace.ciCust || [])[j] = [['(hằng số)', m.b0, 1]].concat(Object.entries(m.coef).map(([k, b]) => [k, b, x[k] || 0]));
+      return Object.entries(m.coef).reduce((s, [k, b]) => s + b * (x[k] || 0), m.b0);
+    });
+    const baseRev = CUST.map((c, j) => P.base_rev[c][D.promo[j]]);
+    const contracted = baseRev.map((b, j) => b * ci[j]);
+    // ================= PURCHASING (giá, độ tin cậy) — cần trước SCM =================
+    const tuU = (c, tu) => (P.tu_units[c] || P.tu_units.liq)[tu];
+    const sup = COMP.map((c, j) => {
+      const s = D.sup[j], m = P.ci_sup[c];
+      const x = { q0: +(D.q[j] == 0), q1: +(D.q[j] == 1), 'dw_4 hours': +(D.dw[j] == '4 hours'), 'dw_2 days': +(D.dw[j] == '2 days'), 'dw_1 week': +(D.dw[j] == '1 week'), tu_Drum: +(s.tu == 'Drum'), tu_IBC: +(s.tu == 'IBC'), tu_Tank: +(s.tu == 'Tank'), tu_FTL: +(s.tu == 'FTL'), boat: +(s.tm == 'Boat'), rel: D.rel[j], rel2: (D.rel[j] - 0.95) ** 2, pt: D.spt[j], pt2: (D.spt[j] - 4) ** 2 };
+      x['s_' + s.name] = 1;
+      const CI = Object.entries(m.coef).reduce((acc, [k, b]) => acc + b * (x[k] || 0), m.b0);
+      (R.trace.ciSup = R.trace.ciSup || [])[j] = [['(hằng số)', m.b0, 1]].concat(Object.entries(m.coef).map(([k, b]) => [k, b, x[k] || 0]));
+      const tc = P.tc_unit[`${j}|${s.name}|${s.tu}|${s.tm}`] ?? Object.entries(P.tc_unit).filter(([k]) => k.startsWith(`${j}|${s.name}|`)).map(e => e[1])[0] ?? 0;
+      const relAct = Math.min(1, D.rel[j] + (P.rel_gap[`${j}|${s.name}`] ?? -0.02));
+      const rej = P.rej[`${j}_${D.q[j]}_${D.insp[j]}`] ?? 0.03;
+      return { CI, price: P.base_price[c] * CI + tc, tcUnit: tc, relAct, rej, lt: s.lt };
+    });
+    // ================= SUPPLY CHAIN: components =================
+    const need = COMP.map((c, j) => PROD.reduce((s, p, i) => s + Dp[i] * P.bom[c][i], 0) * P.need_factor[c]);
+    const comp = COMP.map((c, j) => {
+      const tu = tuU(c, D.sup[j].tu) || 1000;
+      const oq = Math.ceil(Math.max(D.clot[j] * need[j], tu) / tu) * tu;
+      const cyc = Math.min(52, oq / need[j] / 2);
+      const stw = D.css[j] + cyc;
+      const late = (1 - sup[j].relAct) * sup[j].lt / 7;
+      const [a, b, c0] = P.avail;
+      const avail = 1 - a * Math.exp(-b * D.css[j] / (c0 + late));
+      const units = stw * need[j];
+      return { tu, oq, cyc, stw, late, avail, units, value: units * sup[j].price, deliveries: need[j] / oq };
+    });
+    const minAvailAll = Math.min(...comp.map(x => x.avail));
+    // ================= OPERATIONS: bottling line, mixer =================
+    const L = P.line;
+    const liters = PROD.reduce((s, p, i) => s + Dp[i] * P.liters[i], 0);
+    // giờ chạy = lít (nhu cầu + phần sản xuất ra rồi quá hạn) ÷ tốc độ lít/giờ; phần quá hạn ước tính với adherence tham chiếu
+    const [w0, w1, w2, w3] = P.prod.stw, [oA, oB, oC, oD] = P.prod.obs;
+    const mapeP = PROD.map((p, i) => P.mape_mid[i] * BUYERS[i].reduce((s, j) => s + P.mape_promo[D.promo[j]], 0) / BUYERS[i].length);
+    // hạn còn lại cho phép: shelf life khách đòi, bình quân theo tỷ trọng nhu cầu của các khách mua SP
+    const lifeP = PROD.map((p, i) => { const tot = CUST.reduce((s, c, j) => s + dcp[j][i], 0); return P.life_weeks * (1 - CUST.reduce((s, c, j) => s + dcp[j][i] * D.sh[j], 0) / tot / 100); });
+    const obsPre = PROD.map((p, i) => { const stw = Math.max(0.3, w0 + w1 * D.ss[i] + w2 * D.pi[i] / 5 + w3 * L.adh_ref); return oA / (1 + Math.exp(oB * (lifeP[i] - stw - oC - oD * (mapeP[i] - 0.5)))); });
+    const prodUnits = PROD.map((p, i) => Dp[i] * (1 + obsPre[i]));
+    const sp = D.speed ? L.speed_mult : 1;
+    const LN = P.lines[D.line || P.defaults.line], MX = P.mixers[D.mixer || P.defaults.mixer];
+    const runH = prodUnits.reduce((s, u, i) => s + u * P.liters[i], 0) / (LN.lph * L.lph_eff) / sp;
+    const batches = D.pi.reduce((s, x) => s + 5 / x, 0);
+    const chgH = batches * LN.chg_h * (D.smed ? L.smed_mult : 1);
+    const nInspPack = (D.insp[0] ? 1 : 0) + (D.insp[1] ? 1 : 0);
+    const bdH = LN.bd_base * (D.train ? L.bd_train : 1) * (D.pm ? L.bd_pm : 1) * (D.q[0] < 2 ? L.bd_pack_notHigh : 1) * (D.q[1] == 1 ? L.bd_pet_middle : D.q[1] == 0 ? L.bd_pet_poor : 1) * Math.pow(L.bd_insp, nInspPack);
+    const pmH = D.pm ? L.pm_hours : 0;
+    const reqH = runH + chgH + bdH + pmH, capH = L.shift_hours[D.shifts];
+    const util = reqH / capH, ovtH = L.ovt_smooth * Math.log1p(Math.exp((reqH - L.ovt_cap * capH) / L.ovt_smooth));
+    // mixer: số mẻ = Σ lần SX × ⌈lít mỗi lần ÷ dung tích tối đa⌉; giờ mixer = k1 × giờ/mẻ × số mẻ + k2 × giờ vệ sinh × số lần SX + c
+    const mixLots = PROD.reduce((s, p, i) => s + (5 / D.pi[i]) * Math.ceil(prodUnits[i] * P.liters[i] * D.pi[i] / 5 / MX.max_l), 0);
+    const mixH = P.mix_fit[0] * MX.batch_h * mixLots + P.mix_fit[1] * MX.clean_h * batches + P.mix_fit[2];
+    // adherence: bảng theo tải × availability linh kiện × hiệu chỉnh theo production interval TB và frozen period
+    const piAvg = D.pi.reduce((a, b) => a + b, 0) / D.pi.length, ax = P.adh_x || [0, 0];
+    const utilEff = Math.max(util, mixH / capH);
+    const adh = interp(utilEff, P.adh.util, P.adh.adh) * Math.pow(minAvailAll, P.adh.avail_exp) * Math.exp(ax[0] * (piAvg / 5 - 1) + ax[1] * (D.frozen - 2));
+    // ================= SUPPLY CHAIN: finished goods =================
+    const [sa, sb, sc, se, sk, ss0] = P.prod.sl;
+    const fg = PROD.map((p, i) => {
+      const mape = mapeP[i];
+      const z = D.ss[i] / (1.25 * mape * Math.sqrt(D.pi[i] / 5 + D.frozen));
+      const stw = Math.max(0.3, w0 + w1 * D.ss[i] + w2 * D.pi[i] / 5 + w3 * adh);
+      const life = lifeP[i];
+      const slack = life - stw;
+      const avMin = Math.min(comp[i < 3 ? 0 : 1].avail, comp[2].avail);
+      const obs = oA / (1 + Math.exp(oB * (slack - oC - oD * (mape - 0.5))));
+      const sl = Phi(sa + sb * z) * Math.pow(Math.min(1, adh), sc) * Math.pow(avMin, se) * (1 - sk / (1 + Math.exp((slack - ss0) * 2))) * (1 - (P.sl_obs || 0) * obs);
+      return { mape, z, stw, life, slack, sl, obs, units: stw * Dp[i], value: stw * Dp[i] * P.unit_value[i], obsValWk: obs * Dp[i] * P.unit_value[i], pallets: stw * Dp[i] / P.per_pallet[i] };
+    });
+    // lượng mua thực tế: nhu cầu × (1 + tỷ lệ quá hạn) ÷ (1 − tỷ lệ phế phẩm) × hệ số
+    const needBuy = COMP.map((c, j) => P.need_k ? PROD.reduce((s, p, i) => s + Dp[i] * P.bom[c][i] * (1 + fg[i].obs), 0) / (1 - sup[j].rej) * P.need_k[c] : need[j]);
+    // ================= OPERATIONS: warehouses & labour =================
+    const PALLET_DIV = P.pal_div, TANK = P.tank_l, LIQ_PAL = P.liq_per_pallet;
+    let rmPal = 0, tanks = 0;
+    COMP.forEach((c, j) => { const tu = D.sup[j].tu; if (PALLET_DIV[c]) rmPal += comp[j].units / PALLET_DIV[c]; else if (tu == 'Tank') tanks += comp[j].units / TANK; else rmPal += comp[j].units / LIQ_PAL; });
+    const rmUse = Math.max(0, P.rm_use[0] + P.rm_use[1] * rmPal);
+    const fgPal = fg.reduce((s, x) => s + x.pallets, 0), fgUse = P.fg_use[0] + P.fg_use[1] * fgPal;
+    // overflow (pallet/ngày): xảy ra ở đỉnh tồn kho → softplus theo (pallet dùng + w × pallet mỗi lô hàng về − b × pallet thuê)
+    const lotPal = COMP.reduce((s, c, j) => s + (PALLET_DIV[c] ? comp[j].oq / PALLET_DIV[c] : (D.sup[j].tu == 'Tank' ? 0 : comp[j].oq / LIQ_PAL)), 0);
+    const spf = (x, s) => s * Math.log1p(Math.exp(x / s));
+    const rmOvf = P.ovf_rm_sp[0] * spf(rmUse + P.ovf_rm_sp[1] * lotPal - P.ovf_rm_sp[2] * D.rm_pal, P.ovf_rm_sp[3]);
+    const fgOvf = P.ovf_fg_sp[0] * spf(fgUse - P.ovf_fg_sp[1] * D.fg_pal, P.ovf_fg_sp[2]);
+    // giờ công kho
+    const delTot = comp.reduce((s, x) => s + x.deliveries, 0);
+    const tankN = COMP.reduce((s, c, j) => s + (!PALLET_DIV[c] && D.sup[j].tu == 'Tank' ? need[j] / TANK : 0), 0);
+    const inH = P.in_h[0] + P.in_h[1] * rmUse + P.in_h[2] * rmOvf + P.in_h[3] * delTot + P.in_h[4] * tankN;
+    const palCust = CUST.map((c, j) => PROD.reduce((s, p, i) => s + dcp[j][i] / P.per_pallet[i], 0));
+    const palLayer = palCust.reduce((s, p, j) => s + (D.tu[j] == 1 ? p : 0), 0), palBox = palCust.reduce((s, p, j) => s + (D.tu[j] == 2 ? p : 0), 0);
+    const outH = P.out_h[0] + P.out_h[1] * fgUse + P.out_h[2] * fgOvf + P.out_h[3] * palLayer + P.out_h[4] * palBox;
+    const inFlex = softplus(inH, D.rm_fte * 40, P.in_flex), outFlex = softplus(outH, D.fg_fte * 40, P.out_flex);
+    const rmPen = 1;
+    // ================= SALES: service level & bonus/penalty =================
+    const slRaw = CUST.map((c, j) => { const ps = PROD.map((p, i) => i).filter(i => BUYERS[i].includes(j)); return ps.reduce((s, i) => s + fg[i].sl, 0) / ps.length * rmPen; });
+    const slCal = slRaw.map(x => interp(x, P.sl_calib.raw, P.sl_calib.cal));
+    // hiệu chỉnh SL theo từng khách: promotion, shelf life, số lần SX/tuần, tải nhân công kho in/out, tải kho RM
+    const spl = x => 0.1 * Math.log1p(Math.exp((x - 1) / 0.1));
+    const slTeam = { batches: (batches - 5) / 5, inL: spl(inH / (D.rm_fte * 40)), outL: spl(outH / (D.fg_fte * 40)), rmR: spl(rmUse / D.rm_pal) };
+    const slX = CUST.map((c, j) => Object.assign({ pr0: +(D.promo[j] == 0), pr1: +(D.promo[j] == 1), pr3: +(D.promo[j] == 3), sh: (D.sh[j] - 75) / 5 }, slTeam));
+    const slAdj = slX.map(x => Object.entries(P.sl_adj).reduce((s, [k, b]) => s + b * (x[k] || 0), 0));
+    const slC = slCal.map((v, j) => Math.min(1, Math.max(0, v + slAdj[j])));
+    const gap = slC.map((s, j) => s * 100 - D.slc[j]);
+    const bonus = CUST.map((c, j) => { const t = P.penalty[c]; return interp(gap[j], t.map(r => r[0]), t.map(r => r[1])) * contracted[j]; });
+    // ================= FINANCE (per round) =================
+    const Fx = P.fixed;
+    const purchaseVal = COMP.map((c, j) => sup[j].price * needBuy[j] * W);
+    const purchase = purchaseVal.reduce((a, b) => a + b, 0);
+    const mixerVar = MX.rate_h * mixH * W;
+    const prodFlex = L.flex_per_op * LN.ops * ovtH;
+    const lineFixed = LN.cost_yr / 2, mixerFixed = MX.cost_yr / 2, operators = Fx.operator_yr / 2 * LN.ops * D.shifts;
+    const production = lineFixed + operators + mixerFixed + mixerVar + prodFlex;
+    // overhead (Energy/Water/Other): hồi quy theo giờ line, giờ mixer, số lần SX, số ca và loại máy
+    const lnName = D.line || P.defaults.line, mxName = D.mixer || P.defaults.mixer;
+    const ohX = { const: 1, runH, chgH, lineH: runH + chgH + bdH, mixH, b: batches, sh: D.shifts };
+    ohX['ln_' + lnName] = 1; ohX['mx_' + mxName] = 1; ohX['mixH_' + mxName] = mixH;
+    const oh = k => Math.max(0, Object.entries(P.oh[k]).reduce((s, [f, c]) => s + c * (ohX[f] || 0), 0));
+    const ohE = oh('Energy'), ohW = oh('Water'), ohO = oh('Other'), overhead = ohE + ohW + ohO;
+    const compStock = comp.reduce((s, x) => s + x.value, 0), prodStock = fg.reduce((s, x) => s + x.value, 0);
+    const intC = P.int_components * compStock, intP = P.int_products * prodStock, stockInt = intC + intP;
+    const spRM = Fx.pallet_loc * D.rm_pal, spFG = Fx.pallet_loc * D.fg_pal, ovRM = rmOvf * Fx.overflow_day * 182, ovFG = fgOvf * Fx.overflow_day * 182, tankY = tanks > 0 ? P.tankyard[0] + P.tankyard[1] * tanks : 0;
+    const space = spRM + spFG + ovRM + ovFG + tankY;
+    const obsValWk = fg.reduce((s, x) => s + x.obsValWk, 0);
+    const scObs = P.scrap[2] * obsValWk, scRej = P.scrap[1] * P.rejv_med, scrap = P.scrap[0] + scObs + scRej;
+    const nInsp = D.insp.reduce((a, b) => a + b, 0);
+    const fteRM = Fx.fte * D.rm_fte, fteFG = Fx.fte * D.fg_fte, inspC = P.insp_cost * nInsp, handling = fteRM + fteFG + inFlex + outFlex + inspC;
+    const pjT = D.train ? Fx.proj_train : 0, pjS = D.smed ? Fx.proj_smed : 0, pjV = D.speed ? Fx.proj_speed : 0, project = pjT + pjS + pjV;
+    const revenueC = CUST.map((c, j) => contracted[j] + bonus[j]);
+    const receivables = revenueC.reduce((s, r, j) => s + r * D.cpt[j], 0) / W;
+    const payables = purchaseVal.reduce((s, v, j) => s + v * D.spt[j], 0) / W;
+    const invPT = P.inv_pt[0] + P.inv_pt[1] * receivables + P.inv_pt[2] * payables;
+    const interest = P.interest[1] * invPT;
+    const revenue = revenueC.reduce((a, b) => a + b, 0);
+    const cogs = purchase + production, gm = revenue - cogs;
+    const indirect = overhead + stockInt + space + scrap + handling + P.admin + P.distrib + project + interest;
+    const op = gm - indirect;
+    const machines = LN.inv + MX.inv;
+    const investment = Fx.fixed_assets + machines + compStock + prodStock + invPT;
+    const roi = op / investment;
+    // ================= outputs =================
+    Object.assign(R.sales, { slRaw, rmPen, slCal, slAdj, slX, demandCust: dcp.map(r => r.reduce((a, b) => a + b, 0)), litersCust: dcp.map(r => r.reduce((s, v, i) => s + v * P.liters[i], 0)), dfac, ci, baseRev, contracted, sl: slC, gap, bonus, revenueC });
+    Object.assign(R.scm, { demand: Dp, fg, comp, need, needBuy, batches, minAvailAll });
+    Object.assign(R.ops, { lotPal, line: lnName, mixer: mxName, mixLots, mixUtil: mixH / capH, utilEff, liters, obsPre, prodUnits, runH, chgH, bdH, pmH, reqH, capH, util, ovtH, adh, mixH, rmPal, rmUse, rmOvf, tanks, fgPal, fgUse, fgOvf, inH, outH, inFlex, outFlex, delTot, tankN, palCust, palLayer, palBox });
+    Object.assign(R.pur, { sup, purchaseVal, purchase });
+    Object.assign(R.fin, { revenue, contracted: contracted.reduce((a, b) => a + b, 0), bonus: bonus.reduce((a, b) => a + b, 0), purchase, production, lineFixed, operators, mixerFixed, mixerVar, prodFlex, machines, cogs, gm, overhead, stockInt, space, scrap, handling, admin: P.admin, distrib: P.distrib, project, interest, indirect, op, compStock, prodStock, invPT, receivables, payables, investment, roi,
+      ohE, ohW, ohO, intC, intP, spRM, spFG, ovRM, ovFG, tankY, scBase: P.scrap[0], scObs, scRej, fteRM, fteFG, inFlex, outFlex, inspC, pjT, pjS, pjV, lineInv: LN.inv, mixInv: MX.inv, fixedAssets: Fx.fixed_assets,
+      conC: contracted, bonC: bonus, purC: purchaseVal });
+    return R;
+  }
+  const api = { run };
+  if (typeof module !== 'undefined') module.exports = api; else root.SIM = api;
+})(this);
+
+/* Trình ghi file .xlsx tối giản (không cần thư viện ngoài): zip không nén + SpreadsheetML.
+   makeXlsx([{name, cols:[độ rộng], rows:[{c:[ô...], k:'h'|'g'|'tot'|'hl'|'t'|...}]}]) → Uint8Array
+   Ô: chuỗi, số, null, hoặc {v, f} với f ∈ eur | pct | pct2 | n0 | n1 | n2 | n4 */
+(function (root) {
+  const FMT = { eur: 164, pct: 165, pct2: 10, n0: 3, n1: 166, n2: 4, n4: 167, n3: 168 };
+  const FMTS = ['', 'eur', 'pct', 'pct2', 'n0', 'n1', 'n2', 'n4', 'n3'];
+  // kiểu chữ: 0 thường, 1 đậm, 2 tiêu đề bảng (đậm trắng nền xám), 3 tiêu đề lớn, 4 đậm nền cam nhạt
+  const KIND = { '': 0, b: 1, h: 2, t: 3, hl: 4 };
+  const xfIdx = (fmt, kind) => KIND[kind] * FMTS.length + FMTS.indexOf(fmt || '');
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+  const colName = n => { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = (n - m - 1) / 26; } return s; };
+  function styles() {
+    const fonts = '<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FFF39200"/><name val="Calibri"/></font></fonts>';
+    const fills = '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF5A5A5A"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFDE9D9"/></patternFill></fill></fills>';
+    const kinds = [[0, 0], [1, 0], [2, 2], [3, 0], [1, 3]];
+    let xfs = '';
+    kinds.forEach(([font, fill]) => FMTS.forEach(f => { const nf = f ? FMT[f] : 0; xfs += `<xf numFmtId="${nf}" fontId="${font}" fillId="${fill}" borderId="0" applyFont="1"${fill ? ' applyFill="1"' : ''}${nf ? ' applyNumberFormat="1"' : ''}/>`; }));
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="5"><numFmt numFmtId="164" formatCode="&quot;€&quot;#,##0;-&quot;€&quot;#,##0"/><numFmt numFmtId="165" formatCode="0.0%"/><numFmt numFmtId="166" formatCode="#,##0.0"/><numFmt numFmtId="167" formatCode="0.0000"/><numFmt numFmtId="168" formatCode="0.000"/></numFmts>${fonts}${fills}<borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${kinds.length * FMTS.length}">${xfs}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  }
+  function sheetXml(sh) {
+    const rowKind = k => (k == 'h' ? 'h' : k == 't' ? 't' : k == 'hl' ? 'hl' : (k == 'g' || k == 'tot' || k == 'b') ? 'b' : '');
+    let x = '', r = 0;
+    for (const row of sh.rows) {
+      r++;
+      const kind = rowKind(row.k || '');
+      x += `<row r="${r}">`;
+      (row.c || []).forEach((cell, ci) => {
+        if (cell == null || cell === '') { if (kind == 'h' || kind == 'hl') x += `<c r="${colName(ci)}${r}" s="${xfIdx('', kind)}"/>`; return; }
+        const o = typeof cell == 'object' ? cell : { v: cell };
+        const ref = colName(ci) + r, s = xfIdx(typeof o.v == 'number' ? o.f : '', kind);
+        if (typeof o.v == 'number' && isFinite(o.v)) x += `<c r="${ref}" s="${s}"><v>${o.v}</v></c>`;
+        else x += `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${esc(o.v)}</t></is></c>`;
+      });
+      x += '</row>';
+    }
+    const cols = (sh.cols || []).map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>${cols ? `<cols>${cols}</cols>` : ''}<sheetData>${x}</sheetData></worksheet>`;
+  }
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function zip(files) {
+    const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+    for (const [name, text] of files) {
+      const nb = enc.encode(name), db = enc.encode(text), crc = crc32(db);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint32(14, crc, true); h.setUint32(18, db.length, true); h.setUint32(22, db.length, true); h.setUint16(26, nb.length, true);
+      parts.push(new Uint8Array(h.buffer), nb, db);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint32(16, crc, true); c.setUint32(20, db.length, true); c.setUint32(24, db.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
+      cen.push(new Uint8Array(c.buffer), nb);
+      off += 30 + nb.length + db.length;
+    }
+    const cenLen = cen.reduce((s, a) => s + a.length, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cenLen, true); e.setUint32(16, off, true);
+    const all = parts.concat(cen, [new Uint8Array(e.buffer)]), out = new Uint8Array(all.reduce((s, a) => s + a.length, 0));
+    let p = 0; for (const a of all) { out.set(a, p); p += a.length; }
+    return out;
+  }
+  function makeXlsx(sheets) {
+    const used = new Set();
+    const names = sheets.map(s => { let n = String(s.name).replace(/[\[\]\*\?\/\\:]/g, ' ').slice(0, 31), b = n, k = 2; while (used.has(n.toLowerCase())) n = b.slice(0, 28) + ' ' + k++; used.add(n.toLowerCase()); return n; });
+    const files = [
+      ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+      ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${esc(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+      ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+      ['xl/styles.xml', styles()],
+    ].concat(sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s)]));
+    return zip(files);
+  }
+  root.makeXlsx = makeXlsx;
+  if (typeof module !== 'undefined') module.exports = { makeXlsx };
+})(this);
+</script>
+<script>
+const P = {"names":{"CUST":["MegaMart","QuickStop","ValueHub"],"COMP":["Carton","Bottle","Pineapple","Guava","Vitamin B"],"PROD":["Sunny Pineapple 1L","Sunny Pineapple+Vita 1L","Sunny Pineapple/Guava 1L","Sunny Pineapple 330ml","Sunny Pineapple+Vita 330ml","Sunny Pineapple/Guava 330ml"],"SHORT":["1L Pine","1L Vita","1L Guava","Bottle Pine","Bottle Vita","Bottle Guava"],"BUYERS":[[0,1],[0,1],[0,1],[0,1,2],[0,1,2],[0,1,2]]},"defaults":{"line":"AquaFill B","mixer":"BlendPro 10"},"ndel":[6,6,3],"life_weeks":20,"pal_div":{"Carton":15000,"Bottle":1200},"tank_l":25000,"liq_per_pallet":1000,"demand_mid":{"0|0":38000,"0|1":6500,"0|2":24000,"0|3":40000,"0|4":6000,"0|5":17000,"1|0":21000,"1|1":3800,"1|2":13500,"1|3":14000,"1|4":2200,"1|5":6000,"2|3":62000,"2|4":9000,"2|5":27000},"base_rev":{"MegaMart":{"0":1378445,"1":1402728,"2":1428440,"3":1511290},"QuickStop":{"0":667619,"1":679380,"2":691833,"3":731959},"ValueHub":{"0":630243,"1":641346,"2":653102,"3":690982}},"price":[0.52,0.6,0.58,0.26,0.31,0.3],"mape_mid":{"0":0.47,"1":0.58,"2":0.52,"3":0.45,"4":0.56,"5":0.5},"mape_promo":{"0":0.86,"1":0.94,"2":1,"3":1.12},"ci_cust":{"MegaMart":{"b0":-0.9773,"coef":{"sl":0.016,"sh":0.0058,"pt":0.0018,"od14":0.0042,"od17":0.0084,"od20":0.0126,"tu1":0.001,"tu2":0.002,"pr0":0.019,"pr1":0.0095,"pr3":-0.0095,"ndel":0.00002,"sl2":-0.0017777777777777779,"sh2":0.000003,"pt2":-0.00012}},"QuickStop":{"b0":-0.2798,"coef":{"sl":0.0095,"sh":0.005,"pt":0.0018,"od14":0.0028,"od17":0.0056,"od20":0.0084,"tu1":0.0014,"tu2":0.0028,"pr0":0.007,"pr1":0.0035,"pr3":-0.0035,"ndel":0.00002,"sl2":-0.0010555555555555555,"sh2":0.000003,"pt2":-0.00012}},"ValueHub":{"b0":-0.0448,"coef":{"sl":0.0085,"sh":0.003,"pt":0.0018,"od14":0.0048,"od17":0.0096,"od20":0.0144,"tu1":0.0042,"tu2":0.0084,"pr0":0.034,"pr1":0.017,"pr3":-0.017,"ndel":0.00002,"sl2":-0.0009444444444444445,"sh2":0.000003,"pt2":-0.00012}}},"penalty":{"MegaMart":[[-12,-0.299963],[-11.5,-0.299923],[-11,-0.299844],[-10.5,-0.299695],[-10,-0.299421],[-9.5,-0.298935],[-9,-0.298101],[-8.5,-0.296719],[-8,-0.294505],[-7.5,-0.291081],[-7,-0.285969],[-6.5,-0.278605],[-6,-0.26838],[-5.5,-0.254707],[-5,-0.237117],[-4.5,-0.215381],[-4,-0.189636],[-3.5,-0.160487],[-3,-0.129065],[-2.5,-0.09701],[-2,-0.06636],[-1.5,-0.039355],[-1,-0.018176],[-0.5,-0.004651],[0,0],[0.5,0.005865],[1,0.01196],[1.5,0.018285],[2,0.02484],[2.5,0.031625],[3,0.03864],[3.5,0.045885],[4,0.05336],[4.5,0.061065],[5,0.069],[5.5,0.077165],[6,0.08556],[6.5,0.094185],[7,0.10304],[7.5,0.112125],[8,0.12144]],"QuickStop":[[-12,-0.309657],[-11.5,-0.309402],[-11,-0.308982],[-10.5,-0.308307],[-10,-0.307253],[-9.5,-0.305644],[-9,-0.303256],[-8.5,-0.299803],[-8,-0.294941],[-7.5,-0.28828],[-7,-0.279404],[-6.5,-0.267907],[-6,-0.253443],[-5.5,-0.235783],[-5,-0.214884],[-4.5,-0.190946],[-4,-0.164463],[-3.5,-0.136244],[-3,-0.107398],[-2.5,-0.07928],[-2,-0.053395],[-1.5,-0.031271],[-1,-0.014309],[-0.5,-0.003641],[0,0],[0.5,0.00306],[1,0.00624],[1.5,0.00954],[2,0.01296],[2.5,0.0165],[3,0.02016],[3.5,0.02394],[4,0.02784],[4.5,0.03186],[5,0.036],[5.5,0.04026],[6,0.04464],[6.5,0.04914],[7,0.05376],[7.5,0.0585],[8,0.06336]],"ValueHub":[[-12,-0.287922],[-11.5,-0.28689],[-11,-0.285426],[-10.5,-0.283387],[-10,-0.280602],[-9.5,-0.27687],[-9,-0.271969],[-8.5,-0.265659],[-8,-0.257699],[-7.5,-0.247865],[-7,-0.235972],[-6.5,-0.2219],[-6,-0.205621],[-5.5,-0.187229],[-5,-0.166956],[-4.5,-0.145188],[-4,-0.122466],[-3.5,-0.099475],[-3,-0.077011],[-2.5,-0.055947],[-2,-0.037173],[-1.5,-0.021535],[-1,-0.009777],[-0.5,-0.002476],[0,0],[0.5,0.002448],[1,0.004992],[1.5,0.007632],[2,0.010368],[2.5,0.0132],[3,0.016128],[3.5,0.019152],[4,0.022272],[4.5,0.025488],[5,0.0288],[5.5,0.032208],[6,0.035712],[6.5,0.039312],[7,0.043008],[7.5,0.0468],[8,0.050688]]},"ci_sup":{"Carton":{"b0":0.6726,"coef":{"s_BoxCo Asia":0.006,"s_PaperPak":-0.004,"s_CartoLine":-0.01,"q0":-0.0025,"q1":-0.0017,"dw_4 hours":0.0022,"dw_2 days":-0.002,"dw_1 week":-0.006,"tu_Drum":0,"tu_IBC":0,"tu_Tank":0,"tu_FTL":-0.003,"boat":0,"rel":0.34,"rel2":1.6,"pt":0.0011,"pt2":0.00015}},"Bottle":{"b0":0.6726,"coef":{"s_PolyBottle":0.006,"s_ClearPET":-0.004,"s_BottleWorks":-0.01,"q0":-0.0025,"q1":-0.0017,"dw_4 hours":0.0022,"dw_2 days":-0.002,"dw_1 week":-0.006,"tu_Drum":0,"tu_IBC":0,"tu_Tank":0,"tu_FTL":-0.003,"boat":0,"rel":0.34,"rel2":1.6,"pt":0.0011,"pt2":0.00015}},"Pineapple":{"b0":0.6726,"coef":{"s_Tropic Farms":0.015,"s_Golden Pine":-0.01,"s_Island Juice":-0.025,"q0":-0.018,"q1":-0.009,"dw_4 hours":0.0022,"dw_2 days":-0.002,"dw_1 week":-0.006,"tu_Drum":0.004,"tu_IBC":0,"tu_Tank":-0.004,"tu_FTL":0,"boat":0,"rel":0.34,"rel2":1.6,"pt":0.0011,"pt2":0.00015}},"Guava":{"b0":0.6726,"coef":{"s_Guava Valley":0.015,"s_PinkFruit Co":-0.01,"s_Orchard One":-0.025,"q0":-0.018,"q1":-0.009,"dw_4 hours":0.0022,"dw_2 days":-0.002,"dw_1 week":-0.006,"tu_Drum":0.004,"tu_IBC":0,"tu_Tank":-0.004,"tu_FTL":0,"boat":0,"rel":0.34,"rel2":1.6,"pt":0.0011,"pt2":0.00015}},"Vitamin B":{"b0":0.6726,"coef":{"s_VitaChem":0.015,"s_NutriMix":-0.01,"s_BioPremix":-0.025,"q0":-0.018,"q1":-0.009,"dw_4 hours":0.0022,"dw_2 days":-0.002,"dw_1 week":-0.006,"tu_Drum":0.004,"tu_IBC":0,"tu_Tank":-0.004,"tu_FTL":0,"boat":0,"rel":0.34,"rel2":1.6,"pt":0.0011,"pt2":0.00015}}},"tc_unit":{"0|BoxCo Asia|Pallet|Truck":0.0015,"0|BoxCo Asia|FTL|Truck":0.0012,"0|PaperPak|Pallet|Truck":0.001375,"0|PaperPak|FTL|Truck":0.0011,"0|CartoLine|Pallet|Truck":0.00175,"0|CartoLine|FTL|Truck":0.0014,"1|PolyBottle|Pallet layer|Truck":0.01976,"1|PolyBottle|Pallet|Truck":0.02375,"1|PolyBottle|FTL|Truck":0.019,"1|ClearPET|Pallet layer|Truck":0.02288,"1|ClearPET|Pallet|Truck":0.0275,"1|ClearPET|FTL|Truck":0.022,"1|BottleWorks|Pallet layer|Truck":0.02496,"1|BottleWorks|Pallet|Truck":0.03,"1|BottleWorks|FTL|Truck":0.024,"2|Tropic Farms|Drum|Truck":0.129,"2|Tropic Farms|IBC|Truck":0.0345,"2|Tropic Farms|Tank|Truck":0.03,"2|Tropic Farms|Drum|Boat":0.09288,"2|Tropic Farms|IBC|Boat":0.02484,"2|Tropic Farms|Tank|Boat":0.0216,"2|Golden Pine|Drum|Boat":0.105264,"2|Golden Pine|IBC|Boat":0.028152,"2|Golden Pine|Tank|Boat":0.02448,"2|Island Juice|Drum|Truck":0.1333,"2|Island Juice|IBC|Truck":0.03565,"2|Island Juice|Tank|Truck":0.031,"3|Guava Valley|Drum|Truck":0.172,"3|Guava Valley|IBC|Truck":0.046,"3|Guava Valley|Tank|Truck":0.04,"3|PinkFruit Co|Drum|Boat":0.13932,"3|PinkFruit Co|IBC|Boat":0.03726,"3|PinkFruit Co|Tank|Boat":0.0324,"3|Orchard One|Drum|Truck":0.1548,"3|Orchard One|IBC|Truck":0.0414,"3|Orchard One|Tank|Truck":0.036,"3|Orchard One|Drum|Boat":0.111456,"3|Orchard One|IBC|Boat":0.029808,"3|Orchard One|Tank|Boat":0.02592,"4|VitaChem|Drum|Truck":0.129,"4|VitaChem|IBC|Truck":0.0345,"4|VitaChem|Tank|Truck":0.03,"4|NutriMix|Drum|Truck":0.1462,"4|NutriMix|IBC|Truck":0.0391,"4|NutriMix|Tank|Truck":0.034,"4|BioPremix|Drum|Boat":0.12384,"4|BioPremix|IBC|Boat":0.03312,"4|BioPremix|Tank|Boat":0.0288},"rel_gap":{"0|BoxCo Asia":-0.006,"0|PaperPak":-0.025,"0|CartoLine":-0.045,"1|PolyBottle":-0.012,"1|ClearPET":-0.03,"1|BottleWorks":-0.07,"2|Tropic Farms":-0.005,"2|Golden Pine":-0.04,"2|Island Juice":-0.015,"3|Guava Valley":-0.02,"3|PinkFruit Co":-0.08,"3|Orchard One":-0.01,"4|VitaChem":-0.008,"4|NutriMix":0.005,"4|BioPremix":-0.05},"rej":{"0_0_0":0.045,"0_0_1":0.051,"0_1_0":0.036,"0_1_1":0.042,"0_2_0":0.03,"0_2_1":0.036,"1_0_0":0.055,"1_0_1":0.061,"1_1_0":0.038,"1_1_1":0.044,"1_2_0":0.03,"1_2_1":0.036,"2_0_0":0.048,"2_0_1":0.054,"2_1_0":0.022,"2_1_1":0.028,"2_2_0":0.01,"2_2_1":0.016,"3_0_0":0.062,"3_0_1":0.068,"3_1_0":0.03,"3_1_1":0.036,"3_2_0":0.008,"3_2_1":0.014,"4_0_0":0.04,"4_0_1":0.046,"4_1_0":0.022,"4_1_1":0.028,"4_2_0":0.004,"4_2_1":0.01},"supopts":{"Carton":{"names":["BoxCo Asia","PaperPak","CartoLine"],"lt":{"BoxCo Asia|Truck":7,"PaperPak|Truck":12,"CartoLine|Truck":10},"tus":["Pallet","FTL"]},"Bottle":{"names":["PolyBottle","ClearPET","BottleWorks"],"lt":{"PolyBottle|Truck":6,"ClearPET|Truck":12,"BottleWorks|Truck":9},"tus":["Pallet layer","Pallet","FTL"]},"Pineapple":{"names":["Tropic Farms","Golden Pine","Island Juice"],"lt":{"Tropic Farms|Truck":10,"Tropic Farms|Boat":25,"Golden Pine|Boat":35,"Island Juice|Truck":14},"tus":["Drum","IBC","Tank"]},"Guava":{"names":["Guava Valley","PinkFruit Co","Orchard One"],"lt":{"Guava Valley|Truck":12,"PinkFruit Co|Boat":30,"Orchard One|Truck":16,"Orchard One|Boat":28},"tus":["Drum","IBC","Tank"]},"Vitamin B":{"names":["VitaChem","NutriMix","BioPremix"],"lt":{"VitaChem|Truck":18,"NutriMix|Truck":5,"BioPremix|Boat":45},"tus":["Drum","IBC","Tank"]}},"need_factor":{"Carton":1.1,"Bottle":1.11,"Pineapple":1.08,"Guava":1.09,"Vitamin B":1.14},"need_k":{"Carton":1.01,"Bottle":1.015,"Pineapple":1.012,"Guava":1.012,"Vitamin B":1.035},"avail":[0.25,0.7,0.12],"prod":{"sl":[0.55,0.95,0.45,0.3,0.08,-0.1],"obs":[0.4,1.1,0.6,0.3],"stw":[-1.5,0.7,0.3,2.5]},"sl_calib":{"raw":[0.6,0.61,0.62,0.63,0.64,0.65,0.66,0.67,0.68,0.69,0.7,0.71,0.72,0.73,0.74,0.75,0.76,0.77,0.78,0.79,0.8,0.81,0.82,0.83,0.84,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98,0.99,1],"cal":[0.3525,0.3745,0.3965,0.4185,0.4405,0.4625,0.4845,0.5065,0.5285,0.5505,0.5725,0.5945,0.6165,0.6385,0.6605,0.6825,0.7045,0.7265,0.7485,0.7705,0.7925,0.804,0.8155,0.827,0.8385,0.85,0.8615,0.873,0.8845,0.896,0.9075,0.919,0.9305,0.942,0.9535,0.965,0.9765,0.988,0.993,0.993,0.993]},"sl_obs":0,"sl_adj":{"pr0":0.015,"pr1":0.004,"pr3":-0.005,"sh":-0.008,"batches":-0.012,"inL":-0.014,"outL":-0.022,"rmR":-0.01},"line":{"speed_mult":1.09,"smed_mult":0.72,"bd_train":0.66,"bd_pm":0.83,"bd_pack_notHigh":1.06,"bd_pet_middle":1.08,"bd_pet_poor":1.3,"bd_insp":0.79,"pm_hours":1,"shift_hours":{"1":40,"2":80,"3":120,"4":144,"5":168},"ovt_smooth":13,"ovt_cap":1.09,"adh_ref":0.9,"lph_eff":0.99,"flex_per_op":1500},"adh":{"util":[0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1,1.05,1.1,1.15,1.2,1.25,1.4,1.6,1.8,2,2.4,3],"adh":[0.982,0.982,0.977,0.972,0.967,0.962,0.957,0.952,0.947,0.942,0.937,0.932,0.8909,0.8604,0.8329,0.8073,0.7829,0.7595,0.6934,0.6118,0.5351,0.462,0.462,0.462],"avail_exp":0.5},"adh_x":[-0.05,0.025],"lines":{"AquaFill A":{"lph":3000,"ops":5,"cost_yr":96000,"inv":480000,"chg_h":3.8,"bd_base":7,"formula_h":2,"size_h":4,"tol":"Middle"},"AquaFill B":{"lph":3000,"ops":5,"cost_yr":96000,"inv":480000,"chg_h":3.8,"bd_base":7,"formula_h":2,"size_h":4,"tol":"Middle"},"FlexiLine":{"lph":2850,"ops":6,"cost_yr":88000,"inv":440000,"chg_h":1.9,"bd_base":5.2,"formula_h":1,"size_h":2,"tol":"Wide"},"TurboBottler":{"lph":3300,"ops":4,"cost_yr":118000,"inv":590000,"chg_h":6,"bd_base":10.2,"formula_h":4,"size_h":6,"tol":"Narrow"}},"mixers":{"BlendPro 10":{"min_l":7000,"max_l":11000,"cost_yr":60000,"rate_h":130,"inv":300000,"batch_h":2,"clean_h":2},"BlendMax 18":{"min_l":14000,"max_l":18000,"cost_yr":78000,"rate_h":155,"inv":390000,"batch_h":2,"clean_h":3},"MiniBlend 5":{"min_l":2500,"max_l":5500,"cost_yr":48000,"rate_h":95,"inv":240000,"batch_h":2,"clean_h":1}},"mix_fit":[0.85,0.5,6],"oh":{"Energy":{"const":18000,"runH":650,"chgH":-350,"mixH_BlendPro 10":2400,"mixH_BlendMax 18":3100,"mixH_MiniBlend 5":1700,"b":-3800,"sh":1200,"ln_AquaFill A":0,"ln_FlexiLine":-3000,"ln_TurboBottler":8500},"Water":{"const":10000,"lineH":-50,"mixH":-3,"b":7000,"sh":360},"Other":{"const":150000}},"unit_value":[0.24,0.29,0.28,0.12,0.145,0.14],"per_pallet":[576,576,576,1296,1296,1296],"liters":[1,1,1,0.33,0.33,0.33],"bom":{"Carton":[1,1,1,0,0,0],"Bottle":[0,0,0,1,1,1],"Pineapple":[0.22,0.21,0.16,0.066,0.063,0.048],"Guava":[0,0,0.06,0,0,0.018],"Vitamin B":[0,0.012,0,0,0.0036,0]},"base_price":{"Carton":0.028,"Bottle":0.034,"Pineapple":0.42,"Guava":0.85,"Vitamin B":0.18},"tu_units":{"Carton":{"Pallet":15000,"FTL":450000},"Bottle":{"Pallet layer":240,"Pallet":1200,"FTL":36000},"liq":{"Drum":200,"IBC":1000,"Tank":25000}},"rm_use":[-10,1.03],"fg_use":[2,1],"ovf_rm_sp":[0.7,0.12,0.97,100],"ovf_fg_sp":[0.63,0.92,80],"in_h":[75,0.01,0.1,-2,-12],"out_h":[85,0.02,0.11,0.0008,0.024],"in_flex":[650,0.33,5.2],"out_flex":[1400,0.93,22],"insp_cost":600,"int_components":0.08,"int_products":0.08,"scrap":[7500,0.3,6.5],"rejv_med":9000,"tankyard":[8500,3800],"admin":112000,"distrib":195000,"interest":[0,0.08],"inv_pt":[140000,1,-1.17],"fixed":{"fixed_assets":2400000,"pallet_loc":110,"fte":21000,"proj_train":4500,"proj_smed":11000,"proj_speed":16000,"overflow_day":3.2,"operator_yr":42000}};
+const EX = {"promo": [2, 2, 2], "slc": [95, 95, 96], "sh": [75, 75, 75], "cpt": [4, 4, 4], "od": [17, 12, 12], "tu": [1, 0, 0], "sup": [{"name": "PaperPak", "lt": 12, "tm": "Truck", "tu": "FTL"}, {"name": "PolyBottle", "lt": 6, "tm": "Truck", "tu": "Pallet"}, {"name": "Tropic Farms", "lt": 10, "tm": "Truck", "tu": "Tank"}, {"name": "Guava Valley", "lt": 12, "tm": "Truck", "tu": "IBC"}, {"name": "VitaChem", "lt": 18, "tm": "Truck", "tu": "Drum"}], "q": [2, 1, 2, 2, 1], "rel": [0.96, 0.98, 0.98, 0.96, 0.96], "spt": [5, 4, 4, 4, 4], "dw": ["2 days", "1 day", "1 day", "1 day", "2 days"], "insp": [1, 1, 0, 0, 1], "css": [2, 1, 1.5, 2, 3], "clot": [4, 1, 1.5, 4, 4], "ss": [2, 2, 2, 2, 2.5, 2], "pi": [5, 10, 10, 5, 10, 10], "frozen": 2, "rm_pal": 400, "rm_fte": 3, "intake": 5, "fg_pal": 800, "fg_fte": 4, "pm": 1, "train": 1, "smed": 1, "speed": 1, "shifts": 2, "line": "AquaFill B", "mixer": "BlendPro 10"};
+const {run} = SIM;
+const {CUST, COMP, PROD, SHORT: PS, BUYERS} = P.names;
+const CS = CUST.join(' · ');
+const PROMO = ['None', 'Light', 'Middle', 'Heavy'], QUAL = ['Low', 'Middle', 'High'], CTU = ['Pallet', 'Pallet layer', 'Box'];
+const DW = ['4 hours', '1 day', '2 days', '1 week'];
+const SUP_LOC = {'BoxCo Asia': 'Việt Nam', 'PaperPak': 'Thái Lan', 'CartoLine': 'Malaysia', 'PolyBottle': 'Việt Nam', 'ClearPET': 'Trung Quốc', 'BottleWorks': 'Indonesia',
+  'Tropic Farms': 'Philippines', 'Golden Pine': 'Costa Rica', 'Island Juice': 'Thái Lan', 'Guava Valley': 'Việt Nam', 'PinkFruit Co': 'Brazil', 'Orchard One': 'Ấn Độ',
+  'VitaChem': 'Singapore', 'NutriMix': 'Việt Nam', 'BioPremix': 'Đức'};
+// thông số đóng gói & lưu trữ hiển thị trong Information
+const PACK = [{box: 12, layer: 96}, {box: 12, layer: 96}, {box: 12, layer: 96}, {box: 24, layer: 216}, {box: 24, layer: 216}, {box: 24, layer: 216}];
+const COMP_LIFE = {Pineapple: 40, Guava: 30, 'Vitamin B': 60};
+const WATER = PROD.map((p, i) => Math.round((P.liters[i] - ['Pineapple', 'Guava', 'Vitamin B'].reduce((s, c) => s + P.bom[c][i], 0)) * 1000) / 1000);
+const $ = s => document.querySelector(s);
+const clone = o => JSON.parse(JSON.stringify(o));
+const f0 = x => (x == null || isNaN(x)) ? '–' : Math.round(x).toLocaleString('en-US');
+const f1 = x => (+x).toLocaleString('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const f2 = x => (+x).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const f4 = x => (+x).toFixed(4);
+const pc = (x, d = 1) => (x * 100).toFixed(d) + '%';
+const eur = x => (x < 0 ? '−€' : '€') + f0(Math.abs(x));
+const sgn = (x, f) => (x >= 0 ? '+' : '−') + f(Math.abs(x));
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const FX = P.fixed, DL = P.defaults;
+
+// ---------- ô dữ liệu có định dạng: dùng chung cho bảng trên web và file Excel ----------
+const N3 = v => ({v, f: 'n3'}), E = v => ({v, f: 'eur'}), Pc = v => ({v, f: 'pct'}), Pc2 = v => ({v, f: 'pct2'}), N0 = v => ({v, f: 'n0'}), N1 = v => ({v, f: 'n1'}), N2 = v => ({v, f: 'n2'}), N4 = v => ({v, f: 'n4'});
+const FMT = {n3: v => (+v).toFixed(3), eur, pct: v => pc(v, 1), pct2: v => pc(v, 2), n0: f0, n1: f1, n2: f2, n4: f4};
+const cellTxt = c => c == null ? '' : typeof c == 'object' ? (typeof c.v == 'number' ? (FMT[c.f] || String)(c.v) : String(c.v)) : typeof c == 'number' ? f2(c) : String(c);
+const isNum = c => c != null && (typeof c == 'number' || (typeof c == 'object' && typeof c.v == 'number'));
+// bảng: {title, head:[...], rows:[{c:[...], k}], note}
+function tableHtml(t) {
+  const numCol = t.head.map((h, i) => t.rows.some(r => isNum(r.c[i])));
+  return `<fieldset><legend>${esc(t.title)}</legend><table><tr>${t.head.map((h, i) => `<th class="${numCol[i] ? 'n' : ''}">${esc(h)}</th>`).join('')}</tr>
+  ${t.rows.map(r => `<tr class="${r.k || ''}">${r.c.map((c, i) => `<td class="${isNum(c) || (numCol[i] && i) ? 'n' : ''}${r.cls && r.cls[i] ? ' ' + r.cls[i] : ''}">${esc(cellTxt(c))}</td>`).join('')}</tr>`).join('')}</table>${t.note ? `<div class="note">${esc(t.note)}</div>` : ''}${t.dl ? `<button class="dlb" data-dl="${esc(t.dl)}">${esc(t.dl)}</button>` : ''}</fieldset>`;
+}
+const tablesHtml = (ts, grid) => grid ? `<div class="grid2">${ts.map(tableHtml).join('')}</div>` : ts.map(tableHtml).join('');
+
+// ---------- state: quyết định (D) và lần tính gần nhất (calc = ảnh chụp quyết định lúc bấm Calculate) ----------
+const KEY = 'scm_model_v2';
+let S = {scen: [{name: 'Ví dụ', D: clone(EX), calc: null}], cur: 0, tab: 'Sales', sub: 'decisions'};
+try { const s = localStorage.getItem(KEY); if (s) S = Object.assign(S, JSON.parse(s)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({scen: S.scen, cur: S.cur})); } catch (e) {} };
+const SC = () => S.scen[S.cur], D = () => SC().D;
+const cache = new Map();
+const resOf = s => { if (!s.calc) return null; if (!cache.has(s.calc)) cache.set(s.calc, run(JSON.parse(s.calc), P)); return cache.get(s.calc); };
+const dirty = s => !s.calc || s.calc != JSON.stringify(s.D);
+let R = null;
+
+// ---------- sidebar & header ----------
+const closeM = () => { $('#modal').style.display = 'none'; };
+function renderSide() {
+  const el = $('#rounds'); el.innerHTML = '';
+  S.scen.forEach((s, k) => {
+    const c = document.createElement('div'); c.className = 'rnd' + (k == S.cur ? ' on' : ''); c.textContent = String.fromCharCode(65 + k);
+    c.title = s.name; c.onclick = () => { S.cur = k; save(); render(); };
+    c.ondblclick = () => { $('#mbox').innerHTML = `<h3 style="margin-top:0">Đổi tên phương án</h3><input id="rnN"><p><button class="btn" id="rnOk">Lưu</button> <button class="btn g" id="rnX">Huỷ</button></p>`; $('#rnN').value = s.name; $('#modal').style.display = 'flex'; $('#rnX').onclick = closeM; $('#rnOk').onclick = () => { const n = $('#rnN').value.trim(); if (n) { s.name = n; save(); } closeM(); render(); }; };
+    el.appendChild(c);
+    const l = document.createElement('div'); l.className = 'slab'; l.textContent = s.name; el.appendChild(l);
+  });
+  if (S.scen.length < 4) {
+    const a = document.createElement('div'); a.className = 'rnd add'; a.textContent = '+'; a.title = 'Nhân bản phương án hiện tại';
+    a.onclick = () => { S.scen.push({name: 'Phương án ' + String.fromCharCode(65 + S.scen.length), D: clone(D()), calc: null}); S.cur = S.scen.length - 1; save(); render(); };
+    el.appendChild(a);
+  }
+}
+function renderCalc() {
+  const dr = dirty(SC());
+  $('#bCalc').className = dr ? 'dirty' : '';
+}
+function renderChips() {
+  if (!R) { $('#chips').innerHTML = `<div class="chip big"><span>ROI</span><b>–</b><span class="d">bấm Calculate</span></div>`; return; }
+  const F = R.fin;
+  $('#chips').innerHTML = `
+   <div class="chip big"><span>ROI</span><b>${pc(F.roi, 2)}</b></div>
+   <div class="chip"><span>Operating profit</span><b>${eur(F.op)}</b></div>
+   <div class="chip"><span>Service level</span><b>${R.sales.sl.map(x => pc(x, 1)).join(' · ')}</b><span class="d">${esc(CS)}</span></div>
+   <div class="chip"><span>Adherence · Tải line</span><b>${pc(R.ops.adh)} · ${pc(R.ops.util, 0)}</b></div>`;
+}
+const TABS = ['Purchasing', 'Operations', 'Sales', 'Supply Chain', 'Finance', 'Information'];
+const IC_SECS = ['Sales', 'Purchasing', 'Operations', 'Supply Chain', 'Finance'];
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(t => `<div class="${t == S.tab ? 'on' : ''}${t == 'Information' ? ' ic' : ''}" data-t="${t}">${t}</div>`).join('');
+  $('#tabs').querySelectorAll('div').forEach(e => e.onclick = () => { S.tab = e.dataset.t; render(); });
+  const subs = S.tab == 'Finance' ? [['kpis', 'P&L & ROI'], ['compare', 'so sánh phương án']]
+    : S.tab == 'Information' ? IC_SECS.map(s => ['ic:' + s, s])
+    : [['decisions', 'decisions'], ['kpis', 'kpis']];
+  if (!subs.some(s => s[0] == S.sub)) S.sub = subs[0][0];
+  $('#subtabs').innerHTML = subs.map(([k, l]) => `<div class="${k == S.sub ? 'on' : ''}" data-s="${k}">${l}</div>`).join('');
+  $('#subtabs').querySelectorAll('div').forEach(e => e.onclick = () => { S.sub = e.dataset.s; render(); });
+}
+
+// ---------- input helpers ----------
+const sel = (path, opts, v) => `<select data-p="${path}">${opts.map(([val, lab]) => `<option value="${esc(val)}" ${String(val) == String(v) ? 'selected' : ''}>${esc(lab)}</option>`).join('')}</select>`;
+const num = (path, v, step = 0.1, min = '', max = '') => `<input type="number" data-p="${path}" value="${v}" step="${step}" min="${min}" max="${max}">`;
+function setPath(path, val) {
+  const d = D(), ks = path.split('.'); let o = d;
+  for (let k = 0; k < ks.length - 1; k++) o = o[ks[k]];
+  const last = ks[ks.length - 1], old = o[last];
+  o[last] = typeof old == 'number' ? +val : val;
+  if (path.match(/^sup\.\d\.(name|tm)$/)) {
+    const j = +ks[1], s = d.sup[j], lt = P.supopts[COMP[j]].lt;
+    if (lt[s.name + '|' + s.tm] == null) s.tm = Object.keys(lt).find(k => k.startsWith(s.name + '|')).split('|')[1];
+    s.lt = lt[s.name + '|' + s.tm];
+  }
+  save(); renderCalc(); renderPane();
+}
+function bindInputs() {
+  $('#pane').querySelectorAll('[data-p]').forEach(e => e.onchange = () => setPath(e.dataset.p, e.value));
+  $('#pane').querySelectorAll('.dlb').forEach(e => e.onclick = () => { const t = infoT(S.sub.slice(3)).find(x => x.dl == e.dataset.dl); if (t) saveBytes(t.title.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') + '.xlsx', () => makeXlsx([toSheet(t.title.slice(0, 31), [t], [34].concat(t.head.slice(1).map(() => 18)))])); });
+}
+const EMPTY = `<div class="empty">Chưa có kết quả. Nhập quyết định rồi bấm <b>Calculate</b>.</div>`;
+const STALE = () => dirty(SC()) && SC().calc ? `<div class="stale">Kết quả bên dưới là của lần Calculate trước; quyết định đã thay đổi từ đó.</div>` : '';
+
+// ---------- decisions (ô nhập) ----------
+function pSalesDec() {
+  const d = D();
+  return `<fieldset><legend>Customer contracts</legend><table><tr><th>Khách hàng</th><th>Promotional pressure</th><th>Service level (%)</th><th>Shelf life (%)</th><th>Payment term (tuần)</th><th>Order deadline</th><th>Trade unit</th></tr>
+  ${CUST.map((c, j) => `<tr><td>${esc(c)}</td><td>${sel(`promo.${j}`, PROMO.map((x, k) => [k, x]), d.promo[j])}</td><td>${num(`slc.${j}`, d.slc[j], 0.5, 80, 100)}</td><td>${num(`sh.${j}`, d.sh[j], 1, 50, 90)}</td><td>${num(`cpt.${j}`, d.cpt[j], 1, 1, 8)}</td><td>${sel(`od.${j}`, [12, 14, 17, 20].map(x => [x, x + ':00']), d.od[j])}</td><td>${sel(`tu.${j}`, CTU.map((x, k) => [k, x]), d.tu[j])}</td></tr>`).join('')}</table></fieldset>`;
+}
+function pScmDec() {
+  const d = D();
+  return `<div class="grid2"><fieldset><legend>Stock management components</legend><table><tr><th>Linh kiện</th><th>Safety stock (tuần)</th><th>Lot size (tuần)</th></tr>
+  ${COMP.map((c, j) => `<tr><td>${esc(c)}</td><td>${num(`css.${j}`, d.css[j], 0.1, 0, 10)}</td><td>${num(`clot.${j}`, d.clot[j], 0.1, 0.1, 26)}</td></tr>`).join('')}</table></fieldset>
+  <fieldset><legend>Stock management finished goods</legend><table><tr><th>Sản phẩm</th><th>Production interval (ngày)</th><th>Safety stock (tuần)</th></tr>
+  ${PROD.map((p, i) => `<tr><td title="${esc(p)}">${esc(PS[i])}</td><td>${num(`pi.${i}`, d.pi[i], 1, 1, 25)}</td><td>${num(`ss.${i}`, d.ss[i], 0.1, 0, 8)}</td></tr>`).join('')}</table>
+  <table style="margin-top:8px"><tr><td>Frozen period (tuần)</td><td style="width:110px">${num('frozen', d.frozen, 1, 0, 4)}</td></tr></table></fieldset></div>`;
+}
+function pOpsDec() {
+  const d = D(), ln = d.line || DL.line, mx = d.mixer || DL.mixer;
+  return `<div class="grid2"><fieldset><legend>Warehouses</legend><table>
+  <tr><td>Raw materials – số pallet</td><td>${num('rm_pal', d.rm_pal, 50, 0)}</td></tr><tr><td>Raw materials – FTE</td><td>${num('rm_fte', d.rm_fte, 1, 0)}</td></tr>
+  <tr><td>Finished goods – số pallet</td><td>${num('fg_pal', d.fg_pal, 50, 0)}</td></tr><tr><td>Finished goods – FTE</td><td>${num('fg_fte', d.fg_fte, 1, 0)}</td></tr></table></fieldset>
+  <fieldset><legend>Production</legend><table>
+  <tr><td>Số ca</td><td>${sel('shifts', [1, 2, 3, 4, 5].map(x => [x, x + ' ca (' + P.line.shift_hours[x] + ' h)']), d.shifts)}</td></tr>
+  <tr><td>Preventive maintenance</td><td>${sel('pm', [[0, 'None'], [1, 'Có']], d.pm)}</td></tr>
+  <tr><td>Dự án Solve breakdowns training</td><td>${sel('train', [[0, 'Không'], [1, 'Có']], d.train)}</td></tr>
+  <tr><td>Dự án SMED</td><td>${sel('smed', [[0, 'Không'], [1, 'Có']], d.smed)}</td></tr>
+  <tr><td>Dự án Increase speed</td><td>${sel('speed', [[0, 'Không'], [1, 'Có']], d.speed)}</td></tr>
+  <tr><td>Bottling line</td><td>${sel('line', Object.keys(P.lines).map(n => [n, n]), ln)}</td></tr>
+  <tr><td>Mixer</td><td>${sel('mixer', Object.keys(P.mixers).map(n => [n, n]), mx)}</td></tr></table>
+  <div class="note">Thông số line, mixer và chi phí xem ở Information → Operations.</div></fieldset></div>`;
+}
+function pPurDec() {
+  const d = D();
+  return `<fieldset><legend>Suppliers & contracts</legend><table><tr><th>Linh kiện</th><th>Nhà cung cấp</th><th>Transport</th><th>Trade unit</th><th>Lead time</th><th>Quality</th><th>Reliability</th><th>Payment term</th><th>Delivery window</th><th>Inspection</th></tr>
+  ${COMP.map((c, j) => { const s = d.sup[j], o = P.supopts[c]; const modes = Object.keys(o.lt).filter(k => k.startsWith(s.name + '|')).map(k => k.split('|')[1]); return `<tr><td>${esc(c)}</td><td>${sel(`sup.${j}.name`, o.names.map(n => [n, n]), s.name)}</td><td>${sel(`sup.${j}.tm`, modes.map(m => [m, m]), s.tm)}</td><td>${sel(`sup.${j}.tu`, o.tus.map(t => [t, t]), s.tu)}</td><td class="n">${s.lt} ngày</td><td>${sel(`q.${j}`, QUAL.map((x, k) => [k, x]), d.q[j])}</td><td>${num(`rel.${j}`, d.rel[j], 0.01, 0.5, 1)}</td><td>${num(`spt.${j}`, d.spt[j], 1, 1, 8)}</td><td>${sel(`dw.${j}`, DW.map(x => [x, x]), d.dw[j])}</td><td>${sel(`insp.${j}`, [[0, 'Không'], [1, 'Có']], d.insp[j])}</td></tr>`; }).join('')}</table>
+  <div class="note">Reliability nhập dạng tỷ lệ (0.96 = 96%).</div></fieldset>`;
+}
+
+// ---------- bảng quyết định (cho Excel) ----------
+function decTables(d) {
+  const rows = [];
+  const add = (dep, item, obj, v) => rows.push({c: [dep, item, obj, v]});
+  CUST.forEach((c, j) => { add('Sales', 'Promotional pressure', c, PROMO[d.promo[j]]); add('Sales', 'Service level (%)', c, d.slc[j]); add('Sales', 'Shelf life (%)', c, d.sh[j]); add('Sales', 'Payment term (tuần)', c, d.cpt[j]); add('Sales', 'Order deadline', c, d.od[j] + ':00'); add('Sales', 'Trade unit', c, CTU[d.tu[j]]); });
+  COMP.forEach((c, j) => { const s = d.sup[j]; add('Purchasing', 'Nhà cung cấp', c, s.name); add('Purchasing', 'Transport', c, s.tm); add('Purchasing', 'Trade unit', c, s.tu); add('Purchasing', 'Lead time (ngày)', c, s.lt); add('Purchasing', 'Quality', c, QUAL[d.q[j]]); add('Purchasing', 'Reliability', c, Pc(d.rel[j])); add('Purchasing', 'Payment term (tuần)', c, d.spt[j]); add('Purchasing', 'Delivery window', c, d.dw[j]); add('Purchasing', 'Inspection', c, d.insp[j] ? 'Có' : 'Không'); });
+  COMP.forEach((c, j) => { add('Supply Chain', 'Safety stock (tuần)', c, d.css[j]); add('Supply Chain', 'Lot size (tuần)', c, d.clot[j]); });
+  PROD.forEach((p, i) => { add('Supply Chain', 'Production interval (ngày)', p, d.pi[i]); add('Supply Chain', 'Safety stock (tuần)', p, d.ss[i]); });
+  add('Supply Chain', 'Frozen period (tuần)', '', d.frozen);
+  add('Operations', 'Raw materials – số pallet', '', d.rm_pal); add('Operations', 'Raw materials – FTE', '', d.rm_fte); add('Operations', 'Finished goods – số pallet', '', d.fg_pal); add('Operations', 'Finished goods – FTE', '', d.fg_fte);
+  add('Operations', 'Số ca', '', d.shifts); add('Operations', 'Preventive maintenance', '', d.pm ? 'Có' : 'None'); add('Operations', 'Solve breakdowns training', '', d.train ? 'Có' : 'Không'); add('Operations', 'SMED', '', d.smed ? 'Có' : 'Không'); add('Operations', 'Increase speed', '', d.speed ? 'Có' : 'Không');
+  add('Operations', 'Bottling line', '', d.line || DL.line); add('Operations', 'Mixer', '', d.mixer || DL.mixer);
+  return [{title: 'Decisions', head: ['Bộ phận', 'Quyết định', 'Đối tượng', 'Giá trị'], rows}];
+}
+
+// ---------- KPI (chỉ có sau khi Calculate) ----------
+function salesT(R, d) {
+  const s = R.sales;
+  return [{title: 'Customer KPIs (round)', head: ['Khách hàng', 'Nhu cầu (đv/tuần)', 'Contract index', 'DT hợp đồng', 'SL cam kết', 'SL đạt', 'Chênh lệch (điểm)', 'Thưởng / phạt', 'Doanh thu'],
+    rows: CUST.map((c, j) => ({c: [c, N0(s.demandCust[j]), N4(s.ci[j]), E(s.contracted[j]), Pc(d.slc[j] / 100), Pc(s.sl[j]), N1(s.gap[j]), E(s.bonus[j]), E(s.revenueC[j])], cls: {6: s.gap[j] < 0 ? 'bad' : 'good'}}))
+      .concat([{k: 'tot', c: ['Tổng', N0(s.demandCust.reduce((a, b) => a + b)), '', E(R.fin.contracted), '', '', '', E(R.fin.bonus), E(R.fin.revenue)]}])}];
+}
+function scmT(R) {
+  const s = R.scm;
+  return [{title: 'Finished goods', head: ['Sản phẩm', 'Nhu cầu/tuần', 'MAPE', 'Tồn kho (tuần)', 'Service level', 'Quá hạn', 'Giá trị tồn'],
+    rows: PROD.map((p, i) => { const x = s.fg[i]; return {c: [PS[i], N0(s.demand[i]), Pc(x.mape), N2(x.stw), Pc(x.sl), Pc2(x.obs), E(x.value)]}; })
+      .concat([{k: 'tot', c: ['Tổng', N0(s.demand.reduce((a, b) => a + b)), '', '', '', '', E(R.fin.prodStock)]}])},
+  {title: 'Components', head: ['Linh kiện', 'Nhu cầu/tuần', 'Lượng/lần đặt', 'Giao/tuần', 'Tồn kho (tuần)', 'Availability', 'Giá trị tồn'],
+    rows: COMP.map((c, j) => { const x = s.comp[j]; return {c: [c, N0(s.need[j]), N0(x.oq), N2(x.deliveries), N2(x.stw), Pc(x.avail), E(x.value)]}; })
+      .concat([{k: 'tot', c: ['Tổng', '', '', '', '', '', E(R.fin.compStock)]}])}];
+}
+function opsT(R, d) {
+  const o = R.ops, h = ['Chỉ số', 'Giá trị'];
+  return [{title: `Bottling line ${o.line} (mỗi tuần)`, head: h, rows: [
+    {c: ['Lít sản xuất', N0(o.liters)]}, {c: ['Giờ chạy', N1(o.runH)]}, {c: [`Giờ changeover (${f2(R.scm.batches)} lần SX)`, N1(o.chgH)]}, {c: ['Giờ breakdown', N1(o.bdH)]},
+    {c: ['Giờ preventive maintenance', N1(o.pmH)]}, {c: ['Giờ cần', N1(o.reqH)]}, {c: ['Giờ sẵn có', N0(o.capH)]}, {k: 'hl', c: ['Tải line', Pc(o.util)]},
+    {c: ['Tăng ca (giờ/tuần)', N2(o.ovtH)]}, {k: 'hl', c: ['Production plan adherence', Pc(o.adh)]}]},
+  {title: `Mixer ${o.mixer} (mỗi tuần)`, head: h, rows: [
+    {c: ['Lít trộn', N0(o.prodUnits.reduce((s, u, i) => s + u * P.liters[i], 0))]}, {c: ['Số mẻ / tuần', N1(o.mixLots)]}, {c: ['Giờ mixer', N1(o.mixH)]}, {k: 'hl', c: ['Tải mixer', Pc(o.mixH / o.capH)]}]},
+  {title: 'Raw materials warehouse', head: h, rows: [
+    {c: ['Pallet sử dụng', N0(o.rmUse)]}, {c: ['Pallet thuê', N0(d.rm_pal)]}, {k: 'hl', c: ['Tỷ lệ sử dụng', Pc(o.rmUse / d.rm_pal)]}, {c: ['Overflow (pallet/ngày)', N1(o.rmOvf)]}, {c: ['Số tank', N2(o.tanks)]},
+    {c: ['Giờ công cần (h/tuần)', N1(o.inH)]}, {c: ['Giờ công sẵn có (h/tuần)', N0(d.rm_fte * 40)]}, {c: ['Chi phí thuê ngoài', E(o.inFlex)]}]},
+  {title: 'Finished goods warehouse', head: h, rows: [
+    {c: ['Pallet sử dụng', N0(o.fgUse)]}, {c: ['Pallet thuê', N0(d.fg_pal)]}, {k: 'hl', c: ['Tỷ lệ sử dụng', Pc(o.fgUse / d.fg_pal)]}, {c: ['Overflow (pallet/ngày)', N1(o.fgOvf)]},
+    {c: ['Giờ công cần (h/tuần)', N1(o.outH)]}, {c: ['Giờ công sẵn có (h/tuần)', N0(d.fg_fte * 40)]}, {c: ['Chi phí thuê ngoài', E(o.outFlex)]}]}];
+}
+function purT(R, d) {
+  const u = R.pur, s = R.scm;
+  return [{title: 'Purchasing KPIs', head: ['Linh kiện', 'NCC', 'Contract index', 'Giá mua (€/đv)', 'Reliability thực', 'Phế phẩm', 'Lượng mua/tuần', 'Giá trị mua / round'],
+    rows: COMP.map((c, j) => { const x = u.sup[j]; return {c: [c, d.sup[j].name, N4(x.CI), N4(x.price), Pc(x.relAct), Pc(x.rej), N0(s.needBuy[j]), E(u.purchaseVal[j])]}; })
+      .concat([{k: 'tot', c: ['Tổng', '', '', '', '', '', '', E(u.purchase)]}])}];
+}
+
+// ---------- Finance: P&L phân rã chi tiết ----------
+function finRows(Rr) {
+  const F = Rr.fin, o = Rr.ops, rows = [];
+  const add = (l, v, k) => rows.push([l, v, k]);
+  add('Doanh thu hợp đồng', F.contracted, 'g'); CUST.forEach((c, j) => add(c, F.conC[j], 's'));
+  add('Thưởng / phạt service level', F.bonus, 'g'); CUST.forEach((c, j) => add(c, F.bonC[j], 's'));
+  add('DOANH THU', F.revenue, 'hl');
+  add('Mua nguyên vật liệu', -F.purchase, 'g'); COMP.forEach((c, j) => add(c, -F.purC[j], 's'));
+  add('Chi phí sản xuất', -F.production, 'g');
+  add('Phí line ' + o.line, -F.lineFixed, 's'); add('Công nhân vận hành', -F.operators, 's'); add('Tăng ca', -F.prodFlex, 's');
+  add('Phí mixer ' + o.mixer, -F.mixerFixed, 's'); add('Mixer – chi phí theo giờ chạy', -F.mixerVar, 's');
+  add('LÃI GỘP', F.gm, 'hl');
+  add('Overhead', -F.overhead, 'g'); add('Năng lượng', -F.ohE, 's'); add('Nước', -F.ohW, 's'); add('Khác', -F.ohO, 's');
+  add('Lãi vốn tồn kho', -F.stockInt, 'g'); add('Tồn linh kiện', -F.intC, 's'); add('Tồn thành phẩm', -F.intP, 's');
+  add('Chi phí kho bãi', -F.space, 'g'); add('Thuê pallet kho NVL', -F.spRM, 's'); add('Thuê pallet kho thành phẩm', -F.spFG, 's'); add('Overflow kho NVL', -F.ovRM, 's'); add('Overflow kho thành phẩm', -F.ovFG, 's'); add('Tank yard', -F.tankY, 's');
+  add('Scrap', -F.scrap, 'g'); add('Cơ bản', -F.scBase, 's'); add('Hàng quá hạn', -F.scObs, 's'); add('Linh kiện bị loại', -F.scRej, 's');
+  add('Handling', -F.handling, 'g'); add('Nhân công kho NVL (FTE)', -F.fteRM, 's'); add('Nhân công kho thành phẩm (FTE)', -F.fteFG, 's'); add('Thuê ngoài inbound', -F.inFlex, 's'); add('Thuê ngoài outbound', -F.outFlex, 's'); add('Kiểm tra hàng nhập', -F.inspC, 's');
+  add('Dự án', -F.project, 'g'); add('Solve breakdowns training', -F.pjT, 's'); add('SMED', -F.pjS, 's'); add('Increase speed', -F.pjV, 's');
+  add('Quản lý', -F.admin, 'g'); add('Phân phối', -F.distrib, 'g'); add('Lãi vốn lưu động', -F.interest, 'g');
+  add('OPERATING PROFIT', F.op, 'hl');
+  return rows;
+}
+function invRows(Rr) {
+  const F = Rr.fin, o = Rr.ops;
+  return [['Tài sản cố định', F.fixedAssets, 'g'], ['Máy móc', F.machines, 'g'], ['Line ' + o.line, F.lineInv, 's'], ['Mixer ' + o.mixer, F.mixInv, 's'],
+    ['Tồn kho', F.compStock + F.prodStock, 'g'], ['Linh kiện', F.compStock, 's'], ['Thành phẩm', F.prodStock, 's'],
+    ['Vốn lưu động', F.invPT, 'g'], ['Vốn lưu động cơ bản', P.inv_pt[0], 's'], ['Phải thu khách hàng', P.inv_pt[1] * F.receivables, 's'], ['Phải trả nhà cung cấp', P.inv_pt[2] * F.payables, 's'],
+    ['INVESTMENT', F.investment, 'hl']];
+}
+function finT(R) {
+  const F = R.fin;
+  return [{title: 'Profit & loss (1 round = 26 tuần)', head: ['Khoản mục', '€', '% doanh thu'], rows: finRows(R).map(([l, v, k]) => ({k, c: [l, E(v), Pc(v / F.revenue)]}))},
+    {title: 'Investment', head: ['Khoản mục', '€', '% tổng'], rows: invRows(R).map(([l, v, k]) => ({k, c: [l, E(v), Pc(v / F.investment)]}))},
+    {title: 'ROI', head: ['Chỉ số', 'Giá trị'], rows: [{c: ['Operating profit', E(F.op)]}, {c: ['Investment', E(F.investment)]}, {k: 'hl', c: ['ROI', Pc2(F.roi)]}]}];
+}
+function compareT() {
+  const RS = S.scen.map(resOf), ref = RS.find(x => x);
+  if (!ref) return null;
+  const strip = l => l.replace(/^(Phí line|Phí mixer|Line|Mixer) .+$/, '$1');
+  const fr = RS.map(r => r ? finRows(r) : null), ir = RS.map(r => r ? invRows(r) : null);
+  const block = (rows, all) => rows.map((r, idx) => ({k: r[2], c: [strip(r[0])].concat(RS.map((x, k) => x ? E(all[k][idx][1]) : '–'))}));
+  return [{title: 'So sánh phương án', head: ['Khoản mục'].concat(S.scen.map((s, k) => `${String.fromCharCode(65 + k)} · ${s.name}${dirty(s) ? ' *' : ''}`)),
+    rows: block(finRows(ref), fr).concat(block(invRows(ref), ir),
+      [{k: 'hl', c: ['ROI'].concat(RS.map(x => x ? Pc2(x.fin.roi) : '–'))}],
+      CUST.map((c, j) => ({c: ['Service level ' + c].concat(RS.map(x => x ? Pc(x.sales.sl[j]) : '–'))})),
+      [{c: ['Bottling line'].concat(RS.map(x => x ? x.ops.line : '–'))}, {c: ['Mixer'].concat(RS.map(x => x ? x.ops.mixer : '–'))}]),
+    note: 'Mỗi cột là kết quả lần Calculate gần nhất của phương án; dấu * = quyết định đã đổi sau lần tính đó.'}];
+}
+
+// ---------- Information ----------
+const custFactor = j => P.base_rev[CUST[j]][2] / (26 * PROD.reduce((s, p, i) => s + (P.demand_mid[`${j}|${i}`] || 0) * P.price[i], 0));
+function infoT(sec) {
+  if (sec == 'Sales') return [
+    {title: 'Khách hàng', head: ['Khách hàng', 'Sản phẩm mua', 'Nhu cầu tham khảo (đv/tuần)', 'Doanh thu cơ sở / round', 'Order deadline có thể chọn', 'Trade unit có thể chọn'],
+      rows: CUST.map((c, j) => ({c: [c, PROD.filter((p, i) => BUYERS[i].includes(j)).length == 6 ? 'Toàn bộ 6 sản phẩm' : 'Chỉ dòng chai 330ml', N0(PROD.reduce((s, p, i) => s + (P.demand_mid[`${j}|${i}`] || 0), 0)), E(P.base_rev[c][2]), '12:00 · 14:00 · 17:00 · 20:00', CTU.join(' · ')]})),
+      note: 'Nhu cầu và doanh thu cơ sở ở mức promotional pressure Middle, contract index = 1.'},
+    {title: 'Giá bán cơ sở (€/đv)', head: ['Sản phẩm'].concat(CUST), rows: PROD.map((p, i) => ({c: [p].concat(CUST.map((c, j) => BUYERS[i].includes(j) ? N4(P.price[i] * custFactor(j)) : '–'))}))},
+    {title: 'Nhu cầu tham khảo theo khách (đv/tuần, promo Middle)', head: ['Sản phẩm'].concat(CUST, ['Tổng']),
+      rows: PROD.map((p, i) => ({c: [p].concat(CUST.map((c, j) => P.demand_mid[`${j}|${i}`] ? N0(P.demand_mid[`${j}|${i}`]) : '–'), [N0(CUST.reduce((s, c, j) => s + (P.demand_mid[`${j}|${i}`] || 0), 0))])}))},
+    {title: 'Promotional pressure', head: ['Mức', 'Thay đổi nhu cầu ' + CUST[0], 'Thay đổi nhu cầu ' + CUST[1], 'Thay đổi nhu cầu ' + CUST[2], 'Sai số dự báo so với Middle'],
+      rows: PROMO.map((pr, k) => ({c: [pr].concat(CUST.map(c => Pc(P.base_rev[c][k] / P.base_rev[c][2] - 1)), [Pc(P.mape_promo[k] - 1)])}))},
+    {title: 'Điều khoản hợp đồng khách hàng', head: ['Điều khoản', 'Phạm vi', 'Ý nghĩa'], rows: [
+      {c: ['Service level', '80 – 100%', 'Tỷ lệ order lines giao đủ, đúng hạn. Không đạt mức cam kết bị phạt theo % doanh thu; vượt được thưởng.']},
+      {c: ['Shelf life', '50 – 90%', 'Phần hạn dùng còn lại tối thiểu khi giao hàng (theo % hạn dùng sản phẩm).']},
+      {c: ['Payment term', '1 – 8 tuần', 'Thời gian khách thanh toán; dài hơn làm tăng phải thu.']},
+      {c: ['Order deadline', '12:00 – 20:00', 'Giờ chót nhận đơn trong ngày.']},
+      {c: ['Trade unit', CTU.join(' / '), 'Đơn vị giao hàng; giao lẻ (Box) tốn công soạn hàng hơn.']},
+      {c: ['Promotional pressure', PROMO.join(' / '), 'Mức khuyến mãi; tăng nhu cầu nhưng nhu cầu khó dự báo hơn.']}]}];
+  if (sec == 'Purchasing') {
+    const tus = c => Object.entries(P.tu_units[c] || P.tu_units.liq);
+    return [
+      {title: 'Linh kiện', head: ['Linh kiện', 'Đơn vị', 'Giá cơ sở (€/đv)', 'Trade unit (số đv)'],
+        rows: COMP.map(c => ({c: [c, P.pal_div[c] ? 'cái' : 'lít', N4(P.base_price[c]), tus(c).map(([t, q]) => `${t} ${f0(q)}`).join(' · ')]}))},
+      {title: 'Nhà cung cấp', head: ['Linh kiện', 'Nhà cung cấp', 'Quốc gia', 'Phương tiện', 'Lead time (ngày)'],
+        rows: COMP.flatMap(c => Object.entries(P.supopts[c].lt).map(([k, lt]) => { const [n, m] = k.split('|'); return {c: [c, n, SUP_LOC[n] || '', m, N0(lt)]}; }))},
+      {title: 'Chi phí vận chuyển (€/đv)', head: ['Linh kiện', 'Nhà cung cấp', 'Phương tiện'].concat(['Pallet layer', 'Pallet', 'FTL', 'Drum', 'IBC', 'Tank']),
+        rows: COMP.flatMap((c, j) => Object.keys(P.supopts[c].lt).map(k => { const [n, m] = k.split('|'); return {c: [c, n, m].concat(['Pallet layer', 'Pallet', 'FTL', 'Drum', 'IBC', 'Tank'].map(t => { const v = P.tc_unit[`${j}|${n}|${t}|${m}`]; return v != null ? N4(v) : '–'; }))}; }))},
+      {title: 'Điều khoản hợp đồng nhà cung cấp', head: ['Điều khoản', 'Lựa chọn', 'Ý nghĩa'], rows: [
+        {c: ['Quality', QUAL.join(' / '), 'Chất lượng cao giá đắt hơn, ít hàng bị loại; bao bì chất lượng thấp làm máy chiết rót hỏng nhiều hơn.']},
+        {c: ['Delivery reliability', '50 – 100%', 'Tỷ lệ giao đúng hẹn cam kết; cao hơn thì giá đắt hơn.']},
+        {c: ['Payment term', '1 – 8 tuần', 'Trả tiền chậm hơn làm giảm vốn lưu động nhưng giá đắt hơn.']},
+        {c: ['Delivery window', DW.join(' / '), 'Khoảng thời gian giao hàng; càng hẹp càng đắt.']},
+        {c: ['Trade unit', 'theo linh kiện', 'Đơn vị đặt hàng nhỏ nhất; lớn hơn thì phí vận chuyển/đv thấp hơn nhưng tồn kho cao hơn.']},
+        {c: ['Inspection', 'Có / Không', `Kiểm tra hàng nhập: €${f0(P.insp_cost)}/NCC/round.`]}]}];
+  }
+  if (sec == 'Operations') {
+    const L = P.line;
+    return [
+      {title: 'Bottling line', head: ['Line', 'Tốc độ (lít/giờ)', 'Công nhân/ca', 'Đổi công thức (h)', 'Đổi cỡ chai (h)', 'Dung sai bao bì', 'Phí / round', 'Giá trị đầu tư'],
+        rows: Object.entries(P.lines).map(([n, x]) => ({c: [n, N0(x.lph), N0(x.ops), N0(x.formula_h), N0(x.size_h), x.tol, E(x.cost_yr / 2), E(x.inv)]}))},
+      {title: 'Mixer', head: ['Mixer', 'Mẻ tối thiểu (lít)', 'Mẻ tối đa (lít)', 'Thời gian/mẻ (h)', 'Vệ sinh (h)', '€/giờ chạy', 'Phí / round', 'Giá trị đầu tư'],
+        rows: Object.entries(P.mixers).map(([n, x]) => ({c: [n, N0(x.min_l), N0(x.max_l), N0(x.batch_h), N0(x.clean_h), N0(x.rate_h), E(x.cost_yr / 2), E(x.inv)]}))},
+      {title: 'Ca làm việc', head: ['Số ca', 'Giờ sản xuất / tuần'], rows: [1, 2, 3, 4, 5].map(k => ({c: [k + ' ca', N0(L.shift_hours[k])]})),
+        note: `Lương công nhân vận hành €${f0(FX.operator_yr / 2)}/người/ca/round; tăng ca €${f0(L.flex_per_op)}/người cho mỗi giờ tăng ca trung bình/tuần.`},
+      {title: 'Dự án & bảo trì', head: ['Hạng mục', 'Chi phí / round', 'Tác dụng'], rows: [
+        {c: ['Preventive maintenance', '–', `Dừng line ${f1(L.pm_hours)} h/tuần; giảm hỏng máy ${pc(1 - L.bd_pm, 0)}`]},
+        {c: ['Solve breakdowns training', E(FX.proj_train), `Giảm thời gian hỏng máy ${pc(1 - L.bd_train, 0)}`]},
+        {c: ['SMED', E(FX.proj_smed), `Giảm thời gian đổi sản phẩm ${pc(1 - L.smed_mult, 0)}`]},
+        {c: ['Increase speed', E(FX.proj_speed), `Tăng tốc độ line ${pc(L.speed_mult - 1, 0)}`]}]},
+      {title: 'Kho', head: ['Hạng mục', 'Giá trị'], rows: [
+        {c: ['Thuê vị trí pallet (€/pallet/round)', E(FX.pallet_loc)]}, {c: ['Overflow (€/pallet/ngày)', {v: FX.overflow_day, f: 'n2'}]},
+        {c: ['Nhân công kho (€/FTE/round)', E(FX.fte)]}, {c: ['Giờ làm việc / FTE / tuần', N0(40)]},
+        {c: ['Tank yard – phí cố định (€/round)', E(P.tankyard[0])]}, {c: ['Tank yard – mỗi tank (€/round)', E(P.tankyard[1])]},
+        {c: ['Dung tích tank (lít)', N0(P.tank_l)]}, {c: ['Chất lỏng đóng drum/IBC: lít/pallet', N0(P.liq_per_pallet)]}],
+        note: 'Khi hàng vượt số pallet thuê, phần dư phải gửi kho ngoài (overflow) với giá cao hơn; nhu cầu giờ công vượt số FTE được bù bằng nhân công thuê ngoài theo ngày.'}];
+  }
+  if (sec == 'Supply Chain') return [
+    {title: 'Bill of Material (BOM)', dl: 'Download Bill of Material (BOM)', head: [''].concat(COMP, ['Water']),
+      rows: PROD.map((p, i) => ({c: [p].concat(COMP.map(c => P.bom[c][i] ? (P.pal_div[c] ? N0(P.bom[c][i]) : P.bom[c][i] < 0.01 ? N4(P.bom[c][i]) : N3(P.bom[c][i])) : ''), [N3(WATER[i])])}))},
+    {title: 'Product overview', dl: 'Download product overview', head: ['', 'Shelf life in weeks', 'Number per outer box', 'Number per pallet layer', 'Number per pallet', 'Liters per pack', 'Basic Sales price'],
+      rows: PROD.map((p, i) => ({c: [p, N0(P.life_weeks), N0(PACK[i].box), N0(PACK[i].layer), N0(P.per_pallet[i]), N2(P.liters[i]), N2(P.price[i])]}))},
+    {title: 'Component overview', dl: 'Download component overview', head: ['', 'Shelf life in weeks', 'Pallet layer content', 'Pallet content', 'Basic price'],
+      rows: COMP.map(c => ({c: [c, COMP_LIFE[c] ? N0(COMP_LIFE[c]) : '-', (P.tu_units[c] || {})['Pallet layer'] ? N0(P.tu_units[c]['Pallet layer']) : '-', P.pal_div[c] ? N0(P.pal_div[c]) : '-', N3(P.base_price[c])]}))},
+    {title: 'Containers', head: ['', ''], rows: [
+      {c: ['Content drum (liter)', N0(P.tu_units.liq.Drum)]}, {c: ['Content IBC (liter)', N0(P.tu_units.liq.IBC)]},
+      {c: ['Content tank truck (liter)', N0(P.tu_units.liq.Tank)]}, {c: ['Pallets per FTL', N0(P.tu_units.Carton.FTL / P.pal_div.Carton)]}]},
+    {title: 'Thông số kế hoạch', head: ['Quyết định', 'Ý nghĩa'], rows: [
+      {c: ['Production interval (ngày)', 'Số ngày giữa hai lần sản xuất một sản phẩm; mỗi lần sản xuất cần một lần đổi line.']},
+      {c: ['Safety stock (tuần)', 'Tồn kho an toàn tính theo số tuần nhu cầu.']},
+      {c: ['Frozen period (tuần)', 'Khoảng thời gian kế hoạch sản xuất bị khoá, không thay đổi.']},
+      {c: ['Lot size linh kiện (tuần)', 'Lượng đặt mỗi lần theo số tuần nhu cầu, làm tròn lên theo trade unit.']}]}];
+  if (sec == 'Finance') return [
+    {title: 'Thông tin chung', head: ['Hạng mục', 'Giá trị'], rows: [
+      {c: ['Độ dài 1 round', '26 tuần']}, {c: ['Chỉ số đánh giá', 'ROI = Operating profit ÷ Investment']},
+      {c: ['Tài sản cố định', E(FX.fixed_assets)]}, {c: ['Chi phí quản lý / round', E(P.admin)]}, {c: ['Chi phí phân phối / round', E(P.distrib)]},
+      {c: ['Lãi suất vốn tồn kho / round', Pc(P.int_components)]}, {c: ['Lãi suất vốn lưu động / round', Pc(P.interest[1])]},
+      {c: ['Vốn lưu động cơ bản', E(P.inv_pt[0])]}]},
+    {title: 'Cấu trúc P&L', head: ['Khoản mục', 'Gồm'], rows: [
+      {c: ['Doanh thu', 'Doanh thu hợp đồng (doanh thu cơ sở × contract index) + thưởng/phạt service level']},
+      {c: ['Giá vốn', 'Mua nguyên vật liệu + chi phí sản xuất (line, mixer, công nhân, tăng ca)']},
+      {c: ['Chi phí gián tiếp', 'Overhead, lãi vốn tồn kho, kho bãi, scrap, handling, dự án, quản lý, phân phối, lãi vốn lưu động']},
+      {c: ['Investment', 'Tài sản cố định + máy móc + tồn kho + vốn lưu động']}]}];
+  return [];
+}
+
+// ---------- render ----------
+function renderPane() {
+  let h;
+  const d = SC().calc ? JSON.parse(SC().calc) : null;
+  const kpi = {Sales: () => salesT(R, d), 'Supply Chain': () => scmT(R), Operations: () => opsT(R, d), Purchasing: () => purT(R, d)};
+  const dec = {Sales: pSalesDec, 'Supply Chain': pScmDec, Operations: pOpsDec, Purchasing: pPurDec};
+  if (S.tab == 'Information') h = tablesHtml(infoT(S.sub.slice(3)));
+  else if (S.tab == 'Finance') { if (S.sub == 'compare') { const t = compareT(); h = t ? tablesHtml(t) : EMPTY; } else h = R ? STALE() + finHtml() : EMPTY; }
+  else h = S.sub == 'decisions' ? dec[S.tab]() : (R ? STALE() + tablesHtml(kpi[S.tab](), S.tab == 'Operations' || S.tab == 'Supply Chain') : EMPTY);
+  $('#pane').innerHTML = h; bindInputs();
+}
+function finHtml() { const [pl, inv, roi] = finT(R); return `<div class="grid2">${tableHtml(pl)}<div>${tableHtml(inv)}${tableHtml(roi)}</div></div>`; }
+function render() { R = resOf(SC()); renderSide(); renderTabs(); renderCalc(); renderChips(); renderPane(); }
+
+$('#bCalc').onclick = () => {
+  const b = $('#bCalc'); b.disabled = true; b.textContent = 'Đang tính…';
+  setTimeout(() => { SC().calc = JSON.stringify(D()); save(); b.disabled = false; b.textContent = 'Calculate'; render(); }, 350);
+};
+
+// ---------- xuất Excel ----------
+function toSheet(name, tables, cols, pre) {
+  const rows = (pre || []).slice();
+  tables.forEach((t, k) => { if (k || rows.length) rows.push({c: []}); rows.push({k: 't', c: [t.title]}); rows.push({k: 'h', c: t.head}); t.rows.forEach(r => rows.push({k: r.k, c: r.c})); if (t.note) rows.push({c: [t.note]}); });
+  return {name, cols, rows};
+}
+function buildWorkbook() {
+  const s = SC(), Rr = resOf(s), d = s.calc ? JSON.parse(s.calc) : null, now = new Date();
+  const stamp = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const status = !s.calc ? 'Chưa Calculate – chỉ có quyết định và Information' : dirty(s) ? 'Kết quả của lần Calculate trước; quyết định hiện tại đã thay đổi' : 'Đã Calculate';
+  const sum = [{k: 't', c: ['Juice SCM Planning Model']}, {c: ['Phương án', `${String.fromCharCode(65 + S.cur)} · ${s.name}`]}, {c: ['Thời điểm xuất', stamp]}, {c: ['Trạng thái', status]}];
+  if (Rr) sum.push({c: []}, {k: 'h', c: ['Chỉ số', 'Giá trị']}, {k: 'hl', c: ['ROI', Pc2(Rr.fin.roi)]}, {c: ['Operating profit', E(Rr.fin.op)]}, {c: ['Investment', E(Rr.fin.investment)]}, {c: ['Doanh thu', E(Rr.fin.revenue)]},
+    ...CUST.map((c, j) => ({c: ['Service level ' + c, Pc(Rr.sales.sl[j])]})), {c: ['Production plan adherence', Pc(Rr.ops.adh)]}, {c: ['Tải line', Pc(Rr.ops.util)]});
+  const sheets = [{name: 'Tổng quan', cols: [34, 52], rows: sum}, toSheet('Decisions (hiện tại)', decTables(s.D), [16, 30, 30, 18])];
+  if (d && dirty(s)) sheets.push(toSheet('Decisions (lần tính)', decTables(d), [16, 30, 30, 18]));
+  if (Rr) {
+    const [pl, inv, roi] = finT(Rr);
+    sheets.push(toSheet('P&L', [pl], [38, 16, 14]), toSheet('Investment & ROI', [inv, roi], [32, 16, 12]),
+      toSheet('KPI Sales', salesT(Rr, d), [16, 18, 15, 15, 12, 12, 16, 15, 15]), toSheet('KPI Supply Chain', scmT(Rr), [30, 14, 14, 15, 14, 12, 14]),
+      toSheet('KPI Operations', opsT(Rr, d), [34, 14]), toSheet('KPI Purchasing', purT(Rr, d), [14, 16, 15, 15, 16, 12, 16, 18]));
+  }
+  const ct = compareT(); if (ct) sheets.push(toSheet('So sánh phương án', ct, [38].concat(S.scen.map(() => 20))));
+  IC_SECS.forEach(sec => sheets.push(toSheet('Information ' + sec, infoT(sec), [30, 26, 22, 18, 18, 18, 18, 18, 18])));
+  return makeXlsx(sheets);
+}
+let DL_NS = null;
+(async () => { try { DL_NS = await window.claude?.use?.('downloads'); } catch (e) { DL_NS = null; } })();
+async function saveBytes(name, build) {
+  let bytes;
+  try { bytes = build(); } catch (e) { msg('Không tạo được file Excel: ' + e.message); return; }
+  if (DL_NS) {
+    try { await DL_NS.save({filename: name, data: new Blob([bytes])}); }
+    catch (e) { if (e && e.code == 'declined') return; if (e && e.code == 'rate_limited') msg('Đang có một hộp thoại lưu file mở, thử lại sau giây lát.'); else msg('Trình xem này không cho lưu file. Hãy mở model trên claude.ai bằng trình duyệt máy tính.'); }
+  } else {
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+    catch (e) { msg('Trình xem này không cho lưu file.'); }
+  }
+}
+$('#bXls').onclick = () => { const s = SC(); saveBytes(`SCM_Model_${String.fromCharCode(65 + S.cur)}_${s.name.replace(/[^A-Za-z0-9À-ỹ _-]/g, '').trim().replace(/\s+/g, '_') || 'phuong_an'}.xlsx`, buildWorkbook); };
+function msg(t) { $('#mbox').innerHTML = `<p></p><p><button class="btn g" id="mX">Đóng</button></p>`; $('#mbox p').textContent = t; $('#modal').style.display = 'flex'; $('#mX').onclick = closeM; }
+$('#bReset').onclick = () => { $('#mbox').innerHTML = `<h3 style="margin-top:0">Xoá các phương án và quay về ví dụ?</h3><p><button class="btn" id="rsOk">Xoá</button> <button class="btn g" id="rsX">Huỷ</button></p>`; $('#modal').style.display = 'flex'; $('#rsX').onclick = closeM; $('#rsOk').onclick = () => { S.scen = [{name: 'Ví dụ', D: clone(EX), calc: null}]; S.cur = 0; save(); closeM(); render(); }; };
+$('#modal').onclick = e => { if (e.target.id == 'modal') closeM(); };
+render();
+</script>
+<script>if(location.hash==="#embed"&&parent!==window)addEventListener("keydown",e=>{if(e.key==="Escape")try{parent.postMessage("vhd-close-model",location.origin)}catch(_){}});</script>
+<script>{const b=document.getElementById("bBack");if(b)b.addEventListener("click",e=>{
+let pos=null;try{pos=JSON.parse(localStorage.getItem("vhd-pos")||"null");localStorage.setItem("vhd-return",String(Date.now()))}catch(_){}
+try{const r=document.referrer?new URL(document.referrer):null;if(r&&r.origin===location.origin&&!/\/mo-hinh\//.test(r.pathname)&&history.length>1){e.preventDefault();history.back();return}}catch(_){}
+if(pos&&/^#[a-z0-9-]+$/.test(pos.hash||"")){e.preventDefault();location.href="../index.html"+pos.hash}
+})}</script>
+</body>
+</html>
