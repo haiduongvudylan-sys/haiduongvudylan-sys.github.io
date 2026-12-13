@@ -109,6 +109,11 @@ h2{font-size:clamp(26px,3.2vw,34px);line-height:1.1;letter-spacing:-.02em;margin
 #latest .mlist{grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr))}
 .fcontact{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
 .fcontact b{color:var(--ink)}
+.tfc-cta{margin:36px 0 8px;padding:20px 22px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--or,#c43e14)}
+.tfc-cta b{font-size:18px}
+.tfc-cta p{margin:6px 0 14px;color:var(--mute)}
+.cta-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.cta-links a:not(.btn){font-weight:600}
 .more{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;color:var(--mute)}
 .more a{font-weight:600}
 .empty{padding:24px;border:1.5px dashed var(--line);border-radius:16px;color:var(--mute);margin:0}
@@ -399,7 +404,7 @@ const postView=p=>{const c=CATS[p.cat];return `<section data-view="bai-${p.slug}
 <h1>${esc(p.title)}</h1>
 <div class="meta"><span>${fmt(p.date)}</span><span>${readMin(p.body)} phút đọc</span><span>${c.name}${p.topic?" · "+esc(p.topic):""}</span></div>
 ${p.sample?'<p class="note">Bài mẫu để xem bố cục; sửa hoặc xóa khi bạn sẵn sàng.</p>':""}
-<div class="body">${md(p.body)}</div>
+<div class="body">${md(p.body)}</div>${/^tfc-/.test(p.slug)?`<aside class="tfc-cta"><b>Muốn hiểu rõ hơn về model TFC?</b><p>Nếu bạn muốn tìm hiểu sâu hơn về mô hình hay cách mình áp dụng nó, cứ nhắn cho mình nhé.</p><div class="cta-links"><a class="btn" href="https://www.facebook.com/vdh.vdh.1/" target="_blank" rel="noopener noreferrer">Nhắn qua Facebook</a><a href="https://www.linkedin.com/in/dylan-duong100799/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:duongshome.blog@gmail.com">Email</a></div></aside>`:""}
 <section class="cmt"><h2>Bình luận và câu hỏi</h2><p class="note">Đăng nhập GitHub để bình luận hoặc đặt câu hỏi về bài này.</p><div class="cmt-slot"></div></section>
 </article></div></section>`};
 
@@ -516,7 +521,13 @@ gReady=true;giscusFor="";mountComments(lastKey);
 });
 }
 </script>
-<script>(function(){var last="";function c(){var p=location.pathname+(location.hash||"#trang-chu");if(p===last||!window.goatcounter||!window.goatcounter.count)return;last=p;var h=document.querySelector("main section:not([hidden]) h1");window.goatcounter.count({path:p,title:h?h.textContent.trim():document.title})}addEventListener("hashchange",function(){setTimeout(c,50)});window.__gcReady=function(){setTimeout(c,300)};})();</script>
+<script>(function(){var last="";
+/* Owner's own visits: open the blog with #toggle-goatcounter once per browser to stop (or resume) counting them */
+var skip=function(){try{return localStorage.getItem("skipgc")==="t"}catch(e){return false}};
+function tog(){if(location.hash!=="#toggle-goatcounter")return false;var on=!skip();try{if(on)localStorage.setItem("skipgc","t");else localStorage.removeItem("skipgc")}catch(e){}
+var t=document.createElement("div");t.textContent=on?"Đã tắt đếm lượt xem trên trình duyệt này.":"Đã bật lại đếm lượt xem trên trình duyệt này.";t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#12202a;color:#fff;padding:12px 18px;border-radius:10px;font:15px system-ui,sans-serif;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.25)";document.body.appendChild(t);setTimeout(function(){t.remove()},5000);location.replace("#trang-chu");return true}
+tog();
+function c(){var p=location.pathname+(location.hash||"#trang-chu");if(skip()||p===last||/toggle-goatcounter/.test(p)||!window.goatcounter||!window.goatcounter.count)return;last=p;var h=document.querySelector("main section:not([hidden]) h1");window.goatcounter.count({path:p,title:h?h.textContent.trim():document.title})}addEventListener("hashchange",function(){if(!tog())setTimeout(c,50)});window.__gcReady=function(){setTimeout(c,300)};})();</script>
 <script data-goatcounter="https://duongshome.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="https://gc.zgo.at/count.js" onload="__gcReady()"></script>
 </body>
 </html>
